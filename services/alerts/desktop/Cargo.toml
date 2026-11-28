@@ -7,17 +7,5 @@ rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
-[dependencies]
-alerts-application = { path = "../application" }
-alerts-infrastructure = { path = "../infrastructure" }
-alerts-interfaces = { path = "../interfaces" }
-platform-clock = { workspace = true }
-tokio = { workspace = true, features = ["rt"] }
-tracing = { workspace = true }
-tracing-subscriber = { workspace = true }
-
-[dev-dependencies]
-tokio = { workspace = true, features = ["macros", "rt"] }
-
 [lints]
 workspace = true

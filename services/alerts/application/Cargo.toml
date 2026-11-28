@@ -7,17 +7,5 @@ rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
-[dependencies]
-alerts-domain = { path = "../domain" }
-platform-clock = { workspace = true }
-thiserror = { workspace = true, features = ["std"] }
-
-[dev-dependencies]
-tokio = { workspace = true, features = ["macros", "rt"] }
-
-[features]
-# Fakes of this crate's ports for other layers' tests; only ever a dev-dependency feature.
-test-support = []
-
 [lints]
 workspace = true

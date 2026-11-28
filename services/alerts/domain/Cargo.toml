@@ -1,6 +1,6 @@
 [package]
 name = "alerts-domain"
-description = "The rules that keep a alert valid. Pure: no_std, so no I/O, threads, or clock."
+description = "Prefectures, intensity, alerts, and the filter. Pure: no_std, so no I/O, threads, or clock."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
