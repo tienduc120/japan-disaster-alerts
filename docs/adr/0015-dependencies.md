@@ -1,6 +1,6 @@
 # 0015 - Dependencies of the app
 
-- **Status**: proposed
+- **Status**: accepted
 - **Date**: 2026-11-28
 
 ## Context
