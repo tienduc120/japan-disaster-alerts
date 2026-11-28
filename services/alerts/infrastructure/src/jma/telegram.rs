@@ -3,7 +3,7 @@
 //! goes out, from JMA's own feed summary.
 
 use alerts_domain::{Alert, AlertError, AlertId, AlertKind, Area, Intensity, IntensityError, Prefecture};
-use jiff::Timestamp;
+use jiff::{SignedDuration, Timestamp};
 
 use super::Entry;
 use super::xml::{Visitor, XmlError, walk};
@@ -28,6 +28,8 @@ const TOWN_CODE_TYPE: &str = "市町村";
 const TSUNAMI_WARNING: &str = "51";
 const TSUNAMI_MAJOR: &str = "52";
 const TSUNAMI_MAJOR_LISTED: &str = "53";
+/// How long after JMA published it a telegram must reach us to be marked late.
+const LATE_AFTER: SignedDuration = SignedDuration::from_mins(10);
 
 /// What a telegram turned out to be.
 #[derive(Debug)]
@@ -104,7 +106,7 @@ pub fn decode(entry: &Entry, data: &[u8], received: Timestamp) -> Decoded {
         ))),
     };
     match built {
-        Ok(Some((kind, areas, text))) => match make(&name, kind, issued, areas, text, false) {
+        Ok(Some((kind, areas, text))) => match make(&name, kind, issued, areas, text, is_late(entry, received)) {
             Ok(alert) => Decoded::Relay(alert),
             Err(error) => Decoded::Refused(error),
         },
@@ -126,7 +128,14 @@ fn unreadable(entry: &Entry, received: Timestamp, cause: TelegramError) -> Decod
     };
     let name = entry.name().unwrap_or_default();
     let issued = entry.updated().unwrap_or(received);
-    match make(name, kind, issued, areas, entry.content().to_owned(), false) {
+    match make(
+        name,
+        kind,
+        issued,
+        areas,
+        entry.content().to_owned(),
+        is_late(entry, received),
+    ) {
         Ok(alert) => Decoded::RelayDespite(alert, cause),
         Err(_) => Decoded::Refused(cause),
     }
@@ -148,6 +157,13 @@ fn make(
         name: name.to_owned(),
         source,
     })
+}
+
+/// Late when it reached us more than ten minutes after JMA published it, such as one found after a restart or a sleep.
+fn is_late(entry: &Entry, received: Timestamp) -> bool {
+    entry
+        .updated()
+        .is_some_and(|published| received.duration_since(published) > LATE_AFTER)
 }
 
 fn issued(fields: &Fields, entry: &Entry, received: Timestamp) -> Timestamp {

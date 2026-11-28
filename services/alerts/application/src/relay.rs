@@ -4,7 +4,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use alerts_domain::{Alert, Decision, Filter};
 use platform_clock::Clock;
 
-use crate::{Activity, ActivityLog, Channels, DeliveryError, History, Notifier, Outcome};
+use crate::{Activity, ActivityLog, AlertSink, Channels, DeliveryError, History, Notifier, Outcome};
 
 /// Where every source's alerts meet: the filter decides, the channels tell the person, the history remembers, and
 /// the log says why anything was held back. One filter is shared by every source, behind a lock never held across
@@ -98,6 +98,28 @@ impl<P: Notifier, W: Notifier, H: History, C: Clock> Relay<P, W, H, C> {
 
     fn lock_filter(&self) -> std::sync::MutexGuard<'_, Filter> {
         self.filter.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+impl<P: Notifier, W: Notifier, H: History, C: Clock> AlertSink for Relay<P, W, H, C> {
+    fn offer(&self, alert: Alert) -> impl Future<Output = Result<(), RelayError>> + Send {
+        self.handle(alert)
+    }
+}
+
+impl RelayError {
+    /// The id of the alert that could not be sent.
+    pub fn id(&self) -> &str {
+        &self.id
+    }
+
+    /// An alert that no channel carried, for fakes of a relay.
+    #[cfg(any(test, feature = "test-support"))]
+    pub fn undelivered(id: &str) -> Self {
+        Self {
+            id: id.to_owned(),
+            source: DeliveryError::NoChannel,
+        }
     }
 }
 

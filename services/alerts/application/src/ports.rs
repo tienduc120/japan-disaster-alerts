@@ -1,6 +1,8 @@
 use std::error::Error;
 
 use alerts_domain::{Alert, AlertId};
+
+use crate::RelayError;
 use jiff::Timestamp;
 
 /// One way of telling the person: the pop-up on this PC, or the webhook. The future is `Send` so a use case can run
@@ -47,5 +49,26 @@ pub struct HistoryError {
 impl HistoryError {
     pub fn new(cause: impl Into<Box<dyn Error + Send + Sync>>) -> Self {
         Self { cause: cause.into() }
+    }
+}
+
+/// Where a source hands each alert it found. An error asks the source to offer the alert again later.
+pub trait AlertSink: Send + Sync {
+    fn offer(&self, alert: Alert) -> impl Future<Output = Result<(), RelayError>> + Send;
+}
+
+/// How a source is doing, for the light beside its line in the settings window.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Health {
+    /// Not judged yet, such as while the first connection is made, so it raises no alarm.
+    Starting,
+    Up,
+    Down,
+}
+
+/// One relay is shared by every source.
+impl<T: AlertSink + ?Sized> AlertSink for std::sync::Arc<T> {
+    fn offer(&self, alert: Alert) -> impl Future<Output = Result<(), RelayError>> + Send {
+        (**self).offer(alert)
     }
 }

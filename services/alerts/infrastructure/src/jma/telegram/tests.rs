@@ -372,3 +372,18 @@ fn without_any_time_the_receipt_time_is_the_issue_time() {
 
     assert_eq!(alert.issued(), received());
 }
+
+#[test]
+fn a_telegram_received_more_than_ten_minutes_after_it_was_published_is_late() {
+    let data = testdata("VXSE53_strong.xml");
+    let on_time = "2026-10-18T07:45:00Z".parse().unwrap();
+
+    let late = relayed(decode(&entry(STRONG, ""), data.as_bytes(), received()));
+    let fresh = relayed(decode(&entry(STRONG, ""), data.as_bytes(), on_time));
+
+    assert_eq!(
+        (late.is_late(), fresh.is_late()),
+        (true, false),
+        "published 07:40, received 08:00 and 07:45"
+    );
+}

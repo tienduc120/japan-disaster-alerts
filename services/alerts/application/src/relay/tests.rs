@@ -176,3 +176,14 @@ async fn recent_activity_shows_what_was_sent_what_was_not_and_what_failed() {
         "newest first, and the activity log outlives one relay"
     );
 }
+
+#[tokio::test]
+async fn a_source_offers_its_alerts_to_the_relay() {
+    use crate::AlertSink;
+    let log = CallLog::default();
+    let relay = working(&log);
+
+    relay.offer(tsunami("t-1", TOKYO)).await.unwrap();
+
+    assert_eq!(calls(&log), ["pop-up: t-1", "webhook: t-1"]);
+}

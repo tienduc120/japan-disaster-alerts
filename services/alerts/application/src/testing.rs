@@ -6,7 +6,10 @@ use std::sync::{Arc, Mutex, PoisonError};
 use alerts_domain::{Alert, AlertId};
 use jiff::Timestamp;
 
-use crate::{History, HistoryError, Notifier, NotifyError, Settings, SettingsStore, SettingsStoreError, StatusSender};
+use crate::{
+    AlertSink, History, HistoryError, Notifier, NotifyError, RelayError, Settings, SettingsStore, SettingsStoreError,
+    StatusSender,
+};
 
 /// What the fakes were asked, in order, shared between them so a test can see which came first.
 pub type CallLog = Arc<Mutex<Vec<String>>>;
@@ -144,5 +147,36 @@ impl SettingsStore for FakeSettingsStore {
                 .push(settings.clone());
             Ok(())
         })
+    }
+}
+
+/// Records every alert offered, and refuses the next ones when told to, as a relay whose channels failed.
+#[derive(Debug, Default)]
+pub struct FakeSink {
+    offered: Mutex<Vec<Alert>>,
+    refuse_next: Mutex<u32>,
+}
+
+impl FakeSink {
+    pub fn offered(&self) -> Vec<Alert> {
+        self.offered.lock().unwrap_or_else(PoisonError::into_inner).clone()
+    }
+
+    pub fn refuse_next(&self, count: u32) {
+        *self.refuse_next.lock().unwrap_or_else(PoisonError::into_inner) = count;
+    }
+}
+
+impl AlertSink for FakeSink {
+    fn offer(&self, alert: Alert) -> impl Future<Output = Result<(), RelayError>> + Send {
+        let mut refuse = self.refuse_next.lock().unwrap_or_else(PoisonError::into_inner);
+        let result = if *refuse > 0 {
+            *refuse -= 1;
+            Err(RelayError::undelivered(alert.id().as_str()))
+        } else {
+            Ok(())
+        };
+        self.offered.lock().unwrap_or_else(PoisonError::into_inner).push(alert);
+        ready(result)
     }
 }

@@ -42,6 +42,7 @@ dependencies = [
  "alerts-application",
  "alerts-domain",
  "jiff",
+ "platform-clock",
  "quick-xml",
  "reqwest",
  "rustls",
@@ -50,6 +51,7 @@ dependencies = [
  "serde_json",
  "thiserror",
  "tokio",
+ "tokio-util",
  "tracing",
 ]
 

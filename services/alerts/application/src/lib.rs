@@ -13,7 +13,7 @@ pub mod testing;
 pub use activity::{Activity, ActivityLog, MAX_ACTIVITY, Outcome};
 pub use channels::{Channels, DeliveryError};
 pub use heartbeat::{StatusReport, StatusSender, status_text};
-pub use ports::{History, HistoryError, Notifier, NotifyError};
+pub use ports::{AlertSink, Health, History, HistoryError, Notifier, NotifyError};
 pub use relay::{Relay, RelayError};
 pub use settings::{
     Language, Loaded, MAX_HEARTBEAT_HOURS, SaveSettingsError, Settings, SettingsKeeper, SettingsProblem, SettingsStore,

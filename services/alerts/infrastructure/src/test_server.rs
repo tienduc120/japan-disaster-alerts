@@ -62,7 +62,7 @@ pub(crate) async fn serve(listener: TcpListener, replies: Vec<Reply>) -> Vec<Rec
     received
 }
 
-async fn read_request(stream: &mut tokio::net::TcpStream) -> Received {
+pub(crate) async fn read_request(stream: &mut tokio::net::TcpStream) -> Received {
     let mut data = Vec::new();
     let mut chunk = [0_u8; 4096];
     let header_end = loop {
