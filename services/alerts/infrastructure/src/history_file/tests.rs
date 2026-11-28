@@ -131,3 +131,34 @@ async fn several_sources_can_record_at_once() {
 
     assert_eq!(history.sent().len(), 8);
 }
+
+#[test]
+fn an_imported_history_keeps_its_own_horizon_and_alerts_in_one_save() {
+    let folder = TestFolder::new();
+    let path = folder.file("history.json");
+    let (history, _) = HistoryFile::open(path.clone());
+    let older = at() - SignedDuration::from_hours(30);
+
+    history
+        .import(Some(at()), &[(id("old"), older), (id("eq-1"), at())])
+        .unwrap();
+    let (restarted, _) = HistoryFile::open(path);
+
+    assert_eq!(restarted.horizon(), Some(at()));
+    assert_eq!(
+        restarted.sent(),
+        vec![(id("eq-1"), at())],
+        "an alert older than the memory is left behind"
+    );
+}
+
+#[test]
+fn an_import_never_moves_a_horizon_this_program_already_has() {
+    let folder = TestFolder::new();
+    let (history, _) = HistoryFile::open(folder.file("history.json"));
+    history.set_horizon(at()).unwrap();
+
+    history.import(Some(at() - SignedDuration::from_hours(1)), &[]).unwrap();
+
+    assert_eq!(history.horizon(), Some(at()));
+}

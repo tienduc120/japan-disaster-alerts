@@ -72,3 +72,10 @@ impl<T: AlertSink + ?Sized> AlertSink for std::sync::Arc<T> {
         (**self).offer(alert)
     }
 }
+
+/// One history is shared by the relay and whoever saves the horizon.
+impl<T: History + ?Sized> History for std::sync::Arc<T> {
+    fn mark_sent(&self, id: &AlertId, at: Timestamp) -> impl Future<Output = Result<(), HistoryError>> + Send {
+        (**self).mark_sent(id, at)
+    }
+}

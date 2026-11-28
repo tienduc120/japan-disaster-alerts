@@ -81,6 +81,16 @@ impl SettingsFile {
         Self { path }
     }
 
+    /// The saved settings, read now: for a caller that has no async runtime yet, as a program starting up.
+    pub fn load_now(&self) -> Result<Option<Settings>, SettingsStoreError> {
+        self.read()
+    }
+
+    /// Saves the settings now, with no check: for importing settings this program did not make.
+    pub fn save_now(&self, settings: &Settings) -> Result<(), SettingsStoreError> {
+        self.write(settings)
+    }
+
     fn read(&self) -> Result<Option<Settings>, SettingsStoreError> {
         let Some(data) = read_if_present(&self.path).map_err(|e| SettingsStoreError::Unreadable(e.into()))? else {
             return Ok(None);

@@ -68,6 +68,22 @@ impl HistoryFile {
         self.save(&contents)
     }
 
+    /// Takes in the old program's history, in one save. Its horizon is used only when this program has none, and an
+    /// alert older than the memory, judged from the newest, is left behind.
+    pub fn import(&self, horizon: Option<Timestamp>, sent: &[(AlertId, Timestamp)]) -> Result<(), HistoryFileError> {
+        let mut contents = self.lock();
+        if contents.horizon.is_none() {
+            contents.horizon = horizon;
+        }
+        for (id, at) in sent {
+            contents.sent.insert(id.as_str().to_owned(), *at);
+        }
+        if let Some(newest) = contents.sent.values().max().copied() {
+            contents.sent.retain(|_, at| newest.duration_since(*at) < REMEMBER_FOR);
+        }
+        self.save(&contents)
+    }
+
     /// The remembered alerts and when each was sent, for the filter at start.
     pub fn sent(&self) -> Vec<(AlertId, Timestamp)> {
         self.lock()
