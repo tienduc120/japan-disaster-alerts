@@ -18,6 +18,8 @@ publish = false
 
 # Platform crates. Services reach shared technical code only through these.
 platform-clock = { path = "platform/clock" }
+platform-task = { path = "platform/task" }
+platform-windows = { path = "platform/windows" }
 
 # Runtime
 jiff = { version = "0.2.43", default-features = false }
@@ -44,6 +46,9 @@ futures-util = { version = "0.3.34", default-features = false }
 
 # Win32 and the Windows Runtime, in platform-windows only (ADR-0015).
 windows = "0.62.2"
+
+# Build (the desktop root's build script only): the executable's icons and version information (ADR-0015).
+winresource = "0.1.34"
 
 # Tooling (xtask only)
 anyhow = "1.0.104"

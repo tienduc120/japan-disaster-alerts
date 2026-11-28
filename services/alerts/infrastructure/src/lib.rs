@@ -23,6 +23,8 @@ pub use go_import::{OLD_FOLDER, OldHistory, OldProgram, OldProgramError};
 pub use history_file::{HistoryFile, HistoryFileError};
 pub use http::{HttpSetupError, http_client, tls_config};
 pub use message::{WebhookFormat, popup_message};
+/// The HTTP client every network adapter takes, made by [`http_client`].
+pub use reqwest::Client as HttpClient;
 pub use settings_file::SettingsFile;
 pub use status_file::{StatusFile, StatusFileError};
 pub use webhook::{WebhookError, WebhookSender};

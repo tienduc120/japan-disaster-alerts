@@ -7,5 +7,29 @@ rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
+[[bin]]
+name = "japan-disaster-alerts"
+path = "src/main.rs"
+
+[dependencies]
+alerts-application = { path = "../application" }
+alerts-domain = { path = "../domain" }
+alerts-infrastructure = { path = "../infrastructure" }
+alerts-interfaces = { path = "../interfaces" }
+jiff = { workspace = true, features = ["std"] }
+platform-clock = { workspace = true }
+platform-task = { workspace = true }
+thiserror = { workspace = true, features = ["std"] }
+tokio = { workspace = true, features = ["macros", "rt", "sync", "time"] }
+tokio-util = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+
+[target.'cfg(windows)'.dependencies]
+platform-windows = { workspace = true }
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = { workspace = true }
+
 [lints]
 workspace = true
