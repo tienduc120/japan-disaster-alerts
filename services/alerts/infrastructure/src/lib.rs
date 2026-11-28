@@ -4,6 +4,7 @@
 pub mod eew;
 mod errors;
 mod files;
+mod go_import;
 mod history_file;
 mod http;
 pub mod jma;
@@ -17,6 +18,7 @@ mod test_folder;
 mod test_server;
 mod webhook;
 
+pub use go_import::{OLD_FOLDER, OldHistory, OldProgram, OldProgramError};
 pub use history_file::{HistoryFile, HistoryFileError};
 pub use http::{HttpSetupError, http_client, tls_config};
 pub use message::WebhookFormat;
