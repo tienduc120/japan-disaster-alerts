@@ -40,7 +40,7 @@ Material that is copied or adapted is listed in [NOTICE.md](NOTICE.md) with its 
 **Data**
 
 - [Japan Meteorological Agency](https://www.jma.go.jp/) disaster-prevention XML feeds, used under the [JMA terms of use](https://www.jma.go.jp/jma/en/copyright.html). The test fixtures in `services/alerts/infrastructure/testdata/jma` are real or sample JMA telegrams, trimmed.
-- [P2P Quake](https://www.p2pquake.net/) (P2P地震情報), whose API relays JMA's earthquake early warnings.
+- [P2P Quake](https://www.p2pquake.net/) (P2P地震情報), whose API relays JMA's earthquake early warnings, used under its [secondary use terms](https://www.p2pquake.net/secondary_use/). The fixtures in `services/alerts/infrastructure/testdata/eew` are modelled on its real messages.
 
 **Used**
 
