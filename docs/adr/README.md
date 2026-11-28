@@ -18,5 +18,6 @@ One file per decision, numbered, never edited after acceptance (supersede it wit
 | [0012](0012-protected-changes-are-approved-in-the-permission-prompt.md) | Protected changes are approved in the permission prompt | accepted |
 | [0013](0013-rules-from-published-rust-guides.md) | Rules from published Rust guides | accepted; decision 6 in part superseded by 0014 |
 | [0014](0014-desktop-app.md) | A Windows desktop app, not a server | accepted |
+| [0015](0015-dependencies.md) | Dependencies of the app | proposed |
 
 Needs an ADR first: a new external dependency, a hosted service, the toolchain pin or a pinned tool moving, a change to a published contract, or a gate added, loosened, or removed.
