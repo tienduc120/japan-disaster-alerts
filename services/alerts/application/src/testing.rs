@@ -6,7 +6,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use alerts_domain::{Alert, AlertId};
 use jiff::Timestamp;
 
-use crate::{History, HistoryError, Notifier, NotifyError, StatusSender};
+use crate::{History, HistoryError, Notifier, NotifyError, Settings, SettingsStore, SettingsStoreError, StatusSender};
 
 /// What the fakes were asked, in order, shared between them so a test can see which came first.
 pub type CallLog = Arc<Mutex<Vec<String>>>;
@@ -91,6 +91,57 @@ impl History for FakeHistory {
         ready(if self.fails {
             Err(HistoryError::new("disk full"))
         } else {
+            Ok(())
+        })
+    }
+}
+
+/// What a [`FakeSettingsStore`] holds, or how it fails.
+#[derive(Debug, Clone)]
+pub enum StoreBehaviour {
+    Empty,
+    Holding(Settings),
+    Damaged,
+    ReadOnly,
+}
+
+/// Answers loads with the programmed behaviour and records every save.
+#[derive(Debug)]
+pub struct FakeSettingsStore {
+    behaviour: StoreBehaviour,
+    saved: Mutex<Vec<Settings>>,
+}
+
+impl FakeSettingsStore {
+    pub fn new(behaviour: StoreBehaviour) -> Self {
+        Self {
+            behaviour,
+            saved: Mutex::default(),
+        }
+    }
+
+    pub fn saved(&self) -> Vec<Settings> {
+        self.saved.lock().unwrap_or_else(PoisonError::into_inner).clone()
+    }
+}
+
+impl SettingsStore for FakeSettingsStore {
+    fn load(&self) -> impl Future<Output = Result<Option<Settings>, SettingsStoreError>> + Send {
+        ready(match &self.behaviour {
+            StoreBehaviour::Empty | StoreBehaviour::ReadOnly => Ok(None),
+            StoreBehaviour::Holding(settings) => Ok(Some(settings.clone())),
+            StoreBehaviour::Damaged => Err(SettingsStoreError::Damaged("expected value at line 1".into())),
+        })
+    }
+
+    fn save(&self, settings: &Settings) -> impl Future<Output = Result<(), SettingsStoreError>> + Send {
+        ready(if matches!(self.behaviour, StoreBehaviour::ReadOnly) {
+            Err(SettingsStoreError::Unwritable("access is denied".into()))
+        } else {
+            self.saved
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .push(settings.clone());
             Ok(())
         })
     }

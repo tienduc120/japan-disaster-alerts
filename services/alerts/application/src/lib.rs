@@ -6,6 +6,7 @@ mod channels;
 mod heartbeat;
 mod ports;
 mod relay;
+mod settings;
 #[cfg(any(test, feature = "test-support"))]
 pub mod testing;
 
@@ -14,3 +15,7 @@ pub use channels::{Channels, DeliveryError};
 pub use heartbeat::{StatusReport, StatusSender, status_text};
 pub use ports::{History, HistoryError, Notifier, NotifyError};
 pub use relay::{Relay, RelayError};
+pub use settings::{
+    Language, Loaded, MAX_HEARTBEAT_HOURS, SaveSettingsError, Settings, SettingsKeeper, SettingsProblem, SettingsStore,
+    SettingsStoreError, Watch, Webhook,
+};
