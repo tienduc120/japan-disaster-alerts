@@ -7,6 +7,7 @@ mod heartbeat;
 mod ports;
 mod relay;
 mod settings;
+mod snapshot;
 #[cfg(any(test, feature = "test-support"))]
 pub mod testing;
 
@@ -19,3 +20,4 @@ pub use settings::{
     Language, Loaded, MAX_HEARTBEAT_HOURS, SaveSettingsError, Settings, SettingsKeeper, SettingsProblem, SettingsStore,
     SettingsStoreError, Watch, Webhook,
 };
+pub use snapshot::{Snapshot, SourceLine};

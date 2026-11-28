@@ -10,6 +10,7 @@ mod http;
 pub mod jma;
 mod message;
 mod settings_file;
+mod status_file;
 #[cfg(test)]
 mod test_clock;
 #[cfg(test)]
@@ -21,6 +22,7 @@ mod webhook;
 pub use go_import::{OLD_FOLDER, OldHistory, OldProgram, OldProgramError};
 pub use history_file::{HistoryFile, HistoryFileError};
 pub use http::{HttpSetupError, http_client, tls_config};
-pub use message::WebhookFormat;
+pub use message::{WebhookFormat, popup_message};
 pub use settings_file::SettingsFile;
+pub use status_file::{StatusFile, StatusFileError};
 pub use webhook::{WebhookError, WebhookSender};

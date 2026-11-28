@@ -39,16 +39,33 @@ impl WebhookFormat {
 
 /// The message a person reads: a heading, JMA's text exactly as received, and the credit.
 pub(crate) fn render(alert: &Alert) -> String {
-    // A fixed zone, so the time is right on a machine without time zone data; Japan has no daylight saving time.
-    let jst = TimeZone::fixed(Offset::constant(9));
-    let issued = alert.issued().to_zoned(jst).strftime("%Y-%m-%d %H:%M");
     // No reason is given for lateness: it can follow a retry or a delay at JMA as well as time spent offline.
     let late = if alert.is_late() { " | sent late" } else { "" };
     format!(
-        "**{}** | {issued} JST{late}\n{}\n\nSource: {SOURCE}. {NOTICE}",
+        "**{}** | {} JST{late}\n{}\n\nSource: {SOURCE}. {NOTICE}",
         alert.kind().label(),
+        in_jst(alert),
         alert.text()
     )
+}
+
+/// The pop-up's title and body: plain text, since a message box shows no markdown.
+pub fn popup_message(alert: &Alert) -> (String, String) {
+    let late = if alert.is_late() { " (sent late)" } else { "" };
+    let title = format!("Japan Disaster Alerts: {}", alert.kind().label());
+    let body = format!(
+        "{} JST{late}\n\n{}\n\nSource: {SOURCE}. {NOTICE}",
+        in_jst(alert),
+        alert.text()
+    );
+    (title, body)
+}
+
+/// When JMA issued the alert, in Japan time. A fixed zone, so the time is right on a machine without time zone data;
+/// Japan has no daylight saving time.
+fn in_jst(alert: &Alert) -> String {
+    let jst = TimeZone::fixed(Offset::constant(9));
+    alert.issued().to_zoned(jst).strftime("%Y-%m-%d %H:%M").to_string()
 }
 
 /// One Discord body per part of the message. No mention in the text can ping anyone.

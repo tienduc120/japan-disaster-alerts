@@ -1,7 +1,9 @@
 use alerts_domain::{Alert, AlertId, AlertKind, Area, Intensity, Prefecture};
 use serde_json::{Value, json};
 
-use super::{DISCORD_LIMIT, NOTICE, WebhookFormat, alert_json, discord_bodies, notice_json, render, split};
+use super::{
+    DISCORD_LIMIT, NOTICE, WebhookFormat, alert_json, discord_bodies, notice_json, popup_message, render, split,
+};
 
 fn prefecture(code: u8) -> Prefecture {
     Prefecture::from_code(code).unwrap()
@@ -174,4 +176,19 @@ fn blank_lines_survive_the_split() {
     assert!(parts.len() > 1);
     assert!(parts.iter().all(|part| part.chars().count() <= DISCORD_LIMIT));
     assert_eq!(parts.join("\n"), message, "no blank line is lost at a part boundary");
+}
+
+#[test]
+fn a_popup_has_the_kind_as_its_title_and_jma_text_with_the_credit_as_its_body() {
+    let late = alert(AlertKind::Tsunami, vec![], "津波警報を発表しました。", true);
+
+    let (title, body) = popup_message(&late);
+
+    assert_eq!(title, "Japan Disaster Alerts: Tsunami warning");
+    assert_eq!(
+        body,
+        format!(
+            "2026-10-18 12:05 JST (sent late)\n\n津波警報を発表しました。\n\nSource: Japan Meteorological Agency. {NOTICE}"
+        )
+    );
 }
