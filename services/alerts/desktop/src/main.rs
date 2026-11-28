@@ -32,9 +32,14 @@ fn popup() -> ExitCode {
     ExitCode::SUCCESS
 }
 
-/// The settings window comes in the next change.
+#[cfg(windows)]
 fn settings_window() -> ExitCode {
-    ExitCode::SUCCESS
+    alerts_desktop::run_settings_window()
+}
+
+#[cfg(not(windows))]
+fn settings_window() -> ExitCode {
+    ExitCode::FAILURE
 }
 
 /// The app runs on Windows only; another system builds it for the tests.

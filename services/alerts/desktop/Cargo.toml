@@ -26,6 +26,7 @@ tracing = { workspace = true }
 tracing-subscriber = { workspace = true }
 
 [target.'cfg(windows)'.dependencies]
+eframe = { workspace = true }
 platform-windows = { workspace = true }
 
 [target.'cfg(windows)'.build-dependencies]

@@ -47,6 +47,10 @@ futures-util = { version = "0.3.34", default-features = false }
 # Win32 and the Windows Runtime, in platform-windows only (ADR-0015).
 windows = "0.62.2"
 
+# UI (ADR-0015): the settings window, drawn by egui in a process of its own.
+eframe = { version = "0.37.0", default-features = false, features = ["glow"] }
+egui = { version = "0.37.0", default-features = false }
+
 # Build (the desktop root's build script only): the executable's icons and version information (ADR-0015).
 winresource = "0.1.34"
 

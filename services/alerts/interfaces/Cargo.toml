@@ -9,6 +9,9 @@ publish.workspace = true
 
 [dependencies]
 alerts-application = { path = "../application" }
+egui = { workspace = true }
+jiff = { workspace = true, features = ["std"] }
+thiserror = { workspace = true, features = ["std"] }
 
 [lints]
 workspace = true
