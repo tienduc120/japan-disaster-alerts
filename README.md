@@ -6,6 +6,13 @@ It is an unofficial relay: it does not replace the alerts on a Japanese phone.
 
 Not released yet. Until it is, use [japan-emergency-alerts](https://github.com/tienduc120/japan-emergency-alerts), the program it replaces.
 
+## Install and use
+
+- **Microsoft Store**: [Japan Disaster Alerts](https://apps.microsoft.com/detail/9NLJGQQ6MGVP), signed and updated by the Store.
+- **Download**: `japan-disaster-alerts_<version>_windows_amd64.exe` from [Releases](https://github.com/tienduc120/japan-disaster-alerts/releases), checked against `SHA256SUMS`. Windows may warn about an unsigned download.
+
+Open it, choose where alerts go (a pop-up, a webhook, or both) and where you are, and press Save. It keeps watching from the tray icon; Close hides the window, Exit stops the program. Settings and history from japan-emergency-alerts are taken over on the first start.
+
 ## How it works
 
 - A background process holds one WebSocket to P2P Quake for early warnings and reads JMA's feeds once a minute, catching up on anything published while the PC was off.
@@ -46,7 +53,7 @@ Material that is copied or adapted is listed in [NOTICE.md](NOTICE.md) with its 
 
 - The Rust project: the language, cargo, rustfmt, clippy, and rustdoc.
 - Crates we depend on: [tokio](https://github.com/tokio-rs/tokio), tokio-util, [reqwest](https://github.com/seanmonstar/reqwest), [rustls](https://github.com/rustls/rustls) with [ring](https://github.com/briansmith/ring) and [rustls-platform-verifier](https://github.com/rustls/rustls-platform-verifier), [quick-xml](https://github.com/tafia/quick-xml), [tokio-tungstenite](https://github.com/snapview/tokio-tungstenite), [futures-util](https://github.com/rust-lang/futures-rs), [windows](https://github.com/microsoft/windows-rs) (Microsoft), [winresource](https://github.com/BenjaminRi/winresource) for the executable's icon and version information, [egui](https://github.com/emilk/egui) and its [eframe](https://github.com/emilk/egui/tree/main/crates/eframe) for the settings window, [serde](https://github.com/serde-rs/serde), [serde_json](https://github.com/serde-rs/json), [thiserror](https://github.com/dtolnay/thiserror), [anyhow](https://github.com/dtolnay/anyhow), [tracing](https://github.com/tokio-rs/tracing), [jiff](https://github.com/BurntSushi/jiff), [clap](https://github.com/clap-rs/clap), [syn](https://github.com/dtolnay/syn), [proc-macro2](https://github.com/dtolnay/proc-macro2), [cargo_metadata](https://github.com/oli-obk/cargo_metadata), [toml and toml_edit](https://github.com/toml-rs/toml), [walkdir](https://github.com/BurntSushi/walkdir).
-- Developer tools we run, not copy: [cargo-nextest](https://github.com/nextest-rs/nextest), [cargo-deny](https://github.com/EmbarkStudios/cargo-deny) (Embark Studios), [cargo-shear](https://github.com/Boshen/cargo-shear), [typos](https://github.com/crate-ci/typos), [lefthook](https://github.com/evilmartians/lefthook) (Evil Martians), [cargo-binstall](https://github.com/cargo-bins/cargo-binstall), [zizmor](https://github.com/zizmorcore/zizmor), [taiki-e/install-action](https://github.com/taiki-e/install-action), [Swatinem/rust-cache](https://github.com/Swatinem/rust-cache).
+- Developer tools we run, not copy: [cargo-nextest](https://github.com/nextest-rs/nextest), [cargo-deny](https://github.com/EmbarkStudios/cargo-deny) (Embark Studios), [cargo-shear](https://github.com/Boshen/cargo-shear), [typos](https://github.com/crate-ci/typos), [lefthook](https://github.com/evilmartians/lefthook) (Evil Martians), [cargo-binstall](https://github.com/cargo-bins/cargo-binstall), [zizmor](https://github.com/zizmorcore/zizmor), [taiki-e/install-action](https://github.com/taiki-e/install-action), [Swatinem/rust-cache](https://github.com/Swatinem/rust-cache), [actions/upload-artifact](https://github.com/actions/upload-artifact), and MakeAppx from the Windows SDK (Microsoft) for the Store package.
 
 **Referenced for design** (no code copied)
 
