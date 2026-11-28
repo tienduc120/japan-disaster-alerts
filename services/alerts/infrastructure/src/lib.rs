@@ -3,9 +3,17 @@
 
 mod files;
 mod history_file;
+mod http;
+mod message;
 mod settings_file;
 #[cfg(test)]
 mod test_folder;
+#[cfg(test)]
+mod test_server;
+mod webhook;
 
 pub use history_file::{HistoryFile, HistoryFileError};
+pub use http::{HttpSetupError, http_client, tls_config};
+pub use message::WebhookFormat;
 pub use settings_file::SettingsFile;
+pub use webhook::{WebhookError, WebhookSender};
