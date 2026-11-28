@@ -1,0 +1,20 @@
+[package]
+name = "alerts-interfaces"
+description = "What this service shows the user: the only place an outcome becomes a message on screen."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+alerts-application = { path = "../application" }
+platform-clock = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+alerts-application = { path = "../application", features = ["test-support"] }
+tokio = { workspace = true, features = ["macros", "rt"] }
+
+[lints]
+workspace = true

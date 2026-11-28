@@ -12,6 +12,57 @@ dependencies = [
 ]
 
 [[package]]
+name = "alerts-application"
+version = "0.1.0"
+dependencies = [
+ "alerts-domain",
+ "platform-clock",
+ "thiserror",
+ "tokio",
+]
+
+[[package]]
+name = "alerts-desktop"
+version = "0.1.0"
+dependencies = [
+ "alerts-application",
+ "alerts-infrastructure",
+ "alerts-interfaces",
+ "platform-clock",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "alerts-domain"
+version = "0.1.0"
+dependencies = [
+ "jiff",
+ "thiserror",
+]
+
+[[package]]
+name = "alerts-infrastructure"
+version = "0.1.0"
+dependencies = [
+ "alerts-application",
+ "alerts-domain",
+ "jiff",
+ "tokio",
+]
+
+[[package]]
+name = "alerts-interfaces"
+version = "0.1.0"
+dependencies = [
+ "alerts-application",
+ "platform-clock",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
 name = "anstream"
 version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
