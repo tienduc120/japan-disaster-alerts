@@ -1,0 +1,97 @@
+//! Hand-written fakes of this crate's ports, for this service's tests (feature `test-support`).
+
+use std::future::ready;
+use std::sync::{Arc, Mutex, PoisonError};
+
+use alerts_domain::{Alert, AlertId};
+use jiff::Timestamp;
+
+use crate::{History, HistoryError, Notifier, NotifyError, StatusSender};
+
+/// What the fakes were asked, in order, shared between them so a test can see which came first.
+pub type CallLog = Arc<Mutex<Vec<String>>>;
+
+pub fn calls(log: &CallLog) -> Vec<String> {
+    log.lock().unwrap_or_else(PoisonError::into_inner).clone()
+}
+
+/// Writes `"<name>: <alert id>"` to its log for every alert, and answers with the programmed outcome.
+#[derive(Debug, Clone)]
+pub struct FakeNotifier {
+    name: &'static str,
+    log: CallLog,
+    fails: bool,
+}
+
+impl FakeNotifier {
+    pub fn working(name: &'static str, log: &CallLog) -> Self {
+        Self {
+            name,
+            log: Arc::clone(log),
+            fails: false,
+        }
+    }
+
+    pub fn failing(name: &'static str, log: &CallLog) -> Self {
+        Self {
+            name,
+            log: Arc::clone(log),
+            fails: true,
+        }
+    }
+
+    fn record(&self, entry: String) -> Result<(), NotifyError> {
+        self.log.lock().unwrap_or_else(PoisonError::into_inner).push(entry);
+        if self.fails {
+            Err(NotifyError::new(self.name, "it is down"))
+        } else {
+            Ok(())
+        }
+    }
+}
+
+impl Notifier for FakeNotifier {
+    fn notify(&self, alert: &Alert) -> impl Future<Output = Result<(), NotifyError>> + Send {
+        ready(self.record(format!("{}: {}", self.name, alert.id().as_str())))
+    }
+}
+
+impl StatusSender for FakeNotifier {
+    fn send_status(&self, text: &str) -> impl Future<Output = Result<(), NotifyError>> + Send {
+        ready(self.record(format!("{}: {text}", self.name)))
+    }
+}
+
+/// Records every alert marked as sent, and fails every time when told to.
+#[derive(Debug, Default)]
+pub struct FakeHistory {
+    marked: Mutex<Vec<(String, Timestamp)>>,
+    fails: bool,
+}
+
+impl FakeHistory {
+    pub fn failing() -> Self {
+        Self {
+            marked: Mutex::default(),
+            fails: true,
+        }
+    }
+
+    pub fn marked(&self) -> Vec<(String, Timestamp)> {
+        self.marked.lock().unwrap_or_else(PoisonError::into_inner).clone()
+    }
+}
+
+impl History for FakeHistory {
+    fn mark_sent(&self, id: &AlertId, at: Timestamp) -> impl Future<Output = Result<(), HistoryError>> + Send {
+        self.marked
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push((id.as_str().to_owned(), at));
+        ready(if self.fails {
+            Err(HistoryError::new("disk full"))
+        } else {
+            Ok(())
+        })
+    }
+}

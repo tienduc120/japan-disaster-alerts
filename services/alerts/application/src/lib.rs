@@ -1,2 +1,16 @@
 //! This service's use cases, and the ports their adapters implement (ADR-0007). A use case takes a command of plain
 //! values and returns its own result and error types, so delivery never handles a domain type.
+
+mod activity;
+mod channels;
+mod heartbeat;
+mod ports;
+mod relay;
+#[cfg(any(test, feature = "test-support"))]
+pub mod testing;
+
+pub use activity::{Activity, ActivityLog, MAX_ACTIVITY, Outcome};
+pub use channels::{Channels, DeliveryError};
+pub use heartbeat::{StatusReport, StatusSender, status_text};
+pub use ports::{History, HistoryError, Notifier, NotifyError};
+pub use relay::{Relay, RelayError};
