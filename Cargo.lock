@@ -38,6 +38,16 @@ dependencies = [
 [[package]]
 name = "alerts-infrastructure"
 version = "0.1.0"
+dependencies = [
+ "alerts-application",
+ "alerts-domain",
+ "jiff",
+ "serde",
+ "serde_json",
+ "thiserror",
+ "tokio",
+ "tracing",
+]
 
 [[package]]
 name = "alerts-interfaces"
