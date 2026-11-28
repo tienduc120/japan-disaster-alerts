@@ -4,11 +4,11 @@ Only MIT, BSD, and Apache-2.0 material is brought in. For each item keep the ups
 
 ## Vendored or adapted
 
-None yet. Configuration was written fresh after reading the projects in the README Credits.
+- The rules, gates, and skills come from rust-base, and the desktop changes to them from CuaKey: both are the owner's own MIT-licensed work, under the same copyright holder as this repository.
 
 ## Crates (used as dependencies, not copied)
 
-Their versions are pinned once in the root `Cargo.toml` and their licenses are checked by `cargo deny check licenses` against the allowlist in `deny.toml`. `anyhow`, `clap`, `syn`, `cargo_metadata`, `toml_edit`, `walkdir`, and `regex` belong to `xtask` only.
+Their versions are pinned once in the root `Cargo.toml` and their licenses are checked by `cargo deny check licenses` against the allowlist in `deny.toml`. `anyhow`, `clap`, `syn`, `cargo_metadata`, `toml_edit`, and `walkdir` belong to `xtask` only.
 
 ## Developer tools (installed, not copied)
 
