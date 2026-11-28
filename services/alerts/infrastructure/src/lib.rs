@@ -10,6 +10,8 @@ pub mod jma;
 mod message;
 mod settings_file;
 #[cfg(test)]
+mod test_clock;
+#[cfg(test)]
 mod test_folder;
 #[cfg(test)]
 mod test_server;

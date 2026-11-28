@@ -20,5 +20,6 @@ One file per decision, numbered, never edited after acceptance (supersede it wit
 | [0014](0014-desktop-app.md) | A Windows desktop app, not a server | accepted |
 | [0015](0015-dependencies.md) | Dependencies of the app | accepted |
 | [0016](0016-supply-chain-checks-the-systems-we-build.md) | The supply-chain check judges the systems the app is built for | accepted |
+| [0017](0017-futures-util-for-the-websocket.md) | futures-util for the early-warning WebSocket | accepted |
 
 Needs an ADR first: a new external dependency, a hosted service, the toolchain pin or a pinned tool moving, a change to a published contract, or a gate added, loosened, or removed.

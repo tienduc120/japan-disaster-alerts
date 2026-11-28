@@ -1,6 +1,6 @@
 mod fake_jma;
 
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 use std::time::Duration;
 
 use alerts_application::Health;
@@ -12,6 +12,7 @@ use tokio_util::sync::CancellationToken;
 use self::fake_jma::{FakeJma, Item};
 use super::{JmaPoller, PollerConfig};
 use crate::http::http_client;
+use crate::test_clock::TestClock;
 
 const QUAKE_A: &str = "20261018100000_0_VXSE53_270000.xml";
 const QUAKE_B: &str = "20261018113000_0_VXSE53_130000.xml";
@@ -36,27 +37,6 @@ fn quake_at(file: &str, updated: Timestamp) -> Item {
         id: None,
         content: "【震源・震度情報】地震がありました。".to_owned(),
         updated,
-    }
-}
-
-/// A clock the test moves.
-#[derive(Debug, Clone)]
-struct TestClock(Arc<Mutex<Timestamp>>);
-
-impl TestClock {
-    fn at(now: Timestamp) -> Self {
-        Self(Arc::new(Mutex::new(now)))
-    }
-
-    fn advance(&self, by: SignedDuration) {
-        let mut now = self.0.lock().unwrap();
-        *now += by;
-    }
-}
-
-impl Clock for TestClock {
-    fn now(&self) -> Timestamp {
-        *self.0.lock().unwrap()
     }
 }
 

@@ -6,5 +6,7 @@
 //! a Japanese phone receives.
 
 mod decode;
+mod stream;
 
 pub use decode::{Decoded, EewError, Frame, decode};
+pub use stream::{EewStream, StreamConfig, StreamError, StreamStatus};

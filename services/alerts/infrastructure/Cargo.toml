@@ -21,6 +21,9 @@ serde_json = { workspace = true }
 thiserror = { workspace = true, features = ["std"] }
 tokio = { workspace = true, features = ["macros", "time"] }
 tokio-util = { workspace = true }
+# The bare rustls connector: the certificates are checked by rustls-platform-verifier, so no root store comes along.
+tokio-tungstenite = { workspace = true, features = ["connect", "__rustls-tls"] }
+futures-util = { workspace = true, features = ["sink"] }
 tracing = { workspace = true }
 
 [dev-dependencies]

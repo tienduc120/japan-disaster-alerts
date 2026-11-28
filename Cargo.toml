@@ -37,6 +37,11 @@ rustls-platform-verifier = "0.7.1"
 # JMA's Atom feeds and XML telegrams, read as a stream (ADR-0015).
 quick-xml = { version = "0.42.0", default-features = false }
 
+# P2P Quake's early-warning WebSocket on the same rustls settings (ADR-0015), and the Stream and Sink traits it is
+# read and written through (ADR-0017).
+tokio-tungstenite = { version = "0.30.0", default-features = false }
+futures-util = { version = "0.3.34", default-features = false }
+
 # Tooling (xtask only)
 anyhow = "1.0.104"
 cargo_metadata = "0.23.1"
