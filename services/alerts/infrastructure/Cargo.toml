@@ -11,6 +11,7 @@ publish.workspace = true
 alerts-application = { path = "../application" }
 alerts-domain = { path = "../domain" }
 jiff = { workspace = true, features = ["std", "serde"] }
+quick-xml = { workspace = true }
 reqwest = { workspace = true, features = ["rustls-no-provider"] }
 rustls = { workspace = true, features = ["ring", "std", "tls12"] }
 rustls-platform-verifier = { workspace = true }

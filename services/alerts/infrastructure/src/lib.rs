@@ -4,6 +4,7 @@
 mod files;
 mod history_file;
 mod http;
+pub mod jma;
 mod message;
 mod settings_file;
 #[cfg(test)]

@@ -39,13 +39,13 @@ Material that is copied or adapted is listed in [NOTICE.md](NOTICE.md) with its 
 
 **Data**
 
-- [Japan Meteorological Agency](https://www.jma.go.jp/) disaster-prevention XML feeds, used under the [JMA terms of use](https://www.jma.go.jp/jma/en/copyright.html).
+- [Japan Meteorological Agency](https://www.jma.go.jp/) disaster-prevention XML feeds, used under the [JMA terms of use](https://www.jma.go.jp/jma/en/copyright.html). The test fixtures in `services/alerts/infrastructure/testdata/jma` are real or sample JMA telegrams, trimmed.
 - [P2P Quake](https://www.p2pquake.net/) (P2P地震情報), whose API relays JMA's earthquake early warnings.
 
 **Used**
 
 - The Rust project: the language, cargo, rustfmt, clippy, and rustdoc.
-- Crates we depend on: [tokio](https://github.com/tokio-rs/tokio), tokio-util, [reqwest](https://github.com/seanmonstar/reqwest), [rustls](https://github.com/rustls/rustls) with [ring](https://github.com/briansmith/ring) and [rustls-platform-verifier](https://github.com/rustls/rustls-platform-verifier), [serde](https://github.com/serde-rs/serde), [serde_json](https://github.com/serde-rs/json), [thiserror](https://github.com/dtolnay/thiserror), [anyhow](https://github.com/dtolnay/anyhow), [tracing](https://github.com/tokio-rs/tracing), [jiff](https://github.com/BurntSushi/jiff), [clap](https://github.com/clap-rs/clap), [syn](https://github.com/dtolnay/syn), [proc-macro2](https://github.com/dtolnay/proc-macro2), [cargo_metadata](https://github.com/oli-obk/cargo_metadata), [toml and toml_edit](https://github.com/toml-rs/toml), [walkdir](https://github.com/BurntSushi/walkdir).
+- Crates we depend on: [tokio](https://github.com/tokio-rs/tokio), tokio-util, [reqwest](https://github.com/seanmonstar/reqwest), [rustls](https://github.com/rustls/rustls) with [ring](https://github.com/briansmith/ring) and [rustls-platform-verifier](https://github.com/rustls/rustls-platform-verifier), [quick-xml](https://github.com/tafia/quick-xml), [serde](https://github.com/serde-rs/serde), [serde_json](https://github.com/serde-rs/json), [thiserror](https://github.com/dtolnay/thiserror), [anyhow](https://github.com/dtolnay/anyhow), [tracing](https://github.com/tokio-rs/tracing), [jiff](https://github.com/BurntSushi/jiff), [clap](https://github.com/clap-rs/clap), [syn](https://github.com/dtolnay/syn), [proc-macro2](https://github.com/dtolnay/proc-macro2), [cargo_metadata](https://github.com/oli-obk/cargo_metadata), [toml and toml_edit](https://github.com/toml-rs/toml), [walkdir](https://github.com/BurntSushi/walkdir).
 - Developer tools we run, not copy: [cargo-nextest](https://github.com/nextest-rs/nextest), [cargo-deny](https://github.com/EmbarkStudios/cargo-deny) (Embark Studios), [cargo-shear](https://github.com/Boshen/cargo-shear), [typos](https://github.com/crate-ci/typos), [lefthook](https://github.com/evilmartians/lefthook) (Evil Martians), [cargo-binstall](https://github.com/cargo-bins/cargo-binstall), [zizmor](https://github.com/zizmorcore/zizmor), [taiki-e/install-action](https://github.com/taiki-e/install-action), [Swatinem/rust-cache](https://github.com/Swatinem/rust-cache).
 
 **Referenced for design** (no code copied)
