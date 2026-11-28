@@ -1,3 +1,7 @@
 # Spelling check for code, comments, and docs (crate-ci/typos). Protected.
 [files]
 extend-exclude = ["target/", "*.lock", "LICENSES/", ".xtask/"]
+
+[default.extend-words]
+# The Win32 prefix of the notification-area events (NIN_SELECT, NIN_KEYSELECT), as the windows crate names them.
+NIN = "NIN"
