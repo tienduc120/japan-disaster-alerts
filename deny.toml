@@ -2,6 +2,9 @@
 # Protected: an ignored advisory or a new license needs a reason here and the owner's review.
 [graph]
 all-features = false
+# The systems the app is built for: Windows, where it ships, and Linux, where CI also builds it. A crate used only on
+# another system is never built, so it is not judged (ADR-0016).
+targets = ["x86_64-pc-windows-msvc", "x86_64-unknown-linux-gnu"]
 
 [advisories]
 version = 2
