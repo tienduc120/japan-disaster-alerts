@@ -3,6 +3,7 @@
 
 mod activity;
 mod channels;
+mod choices;
 mod heartbeat;
 mod ports;
 mod relay;
@@ -13,6 +14,7 @@ pub mod testing;
 
 pub use activity::{Activity, ActivityLog, MAX_ACTIVITY, Outcome};
 pub use channels::{Channels, DeliveryError};
+pub use choices::{PrefectureChoice, RegionChoice, StrengthChoice, region_choices, strength_choices};
 pub use heartbeat::{StatusReport, StatusSender, status_text};
 pub use ports::{AlertSink, Health, History, HistoryError, Notifier, NotifyError};
 pub use relay::{Relay, RelayError};
