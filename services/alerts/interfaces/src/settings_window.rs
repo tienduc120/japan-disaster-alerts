@@ -199,7 +199,8 @@ impl SettingsWindow {
                     .min_size(vec2(field, BUTTON_SIZE.y))
                     .desired_width(field)
                     .align(egui::Align2::LEFT_CENTER)
-                    .hint_text("https://discord.com/api/webhooks/…"),
+                    // One size smaller than the address, so the whole hint fits the field in either language.
+                    .hint_text(RichText::new(t.webhook_hint).small()),
             );
             test_controls(ui, t, &form.webhook_test, WindowAction::TestWebhook, actions);
         });

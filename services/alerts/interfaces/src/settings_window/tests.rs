@@ -281,3 +281,22 @@ fn the_version_shows_once_even_with_about_open() {
         "the bar shows the version, so About does not repeat it"
     );
 }
+
+#[test]
+fn an_empty_webhook_asks_for_an_address_in_words_not_a_sample_address() {
+    for (language, hint) in [
+        (Language::English, "Paste your webhook address here"),
+        (Language::Japanese, "Webhookのアドレスを貼り付け"),
+    ] {
+        let ctx = themed();
+        let mut window = window(language, None);
+
+        let (_, drawn) = pass(&ctx, &mut window, vec![]);
+
+        assert!(drawn.iter().any(|(text, _)| text == hint), "{language:?}: {drawn:?}");
+        assert!(
+            drawn.iter().all(|(text, _)| !text.contains("discord.com")),
+            "{language:?}"
+        );
+    }
+}
