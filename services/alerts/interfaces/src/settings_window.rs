@@ -175,7 +175,7 @@ impl SettingsWindow {
             self.places(ui, t);
             self.system(ui, t);
             self.recent(ui, t);
-            self.about(ui, t, actions);
+            about(ui, t, actions);
         });
     }
 
@@ -272,22 +272,6 @@ impl SettingsWindow {
         });
     }
 
-    fn about(&self, ui: &mut Ui, t: &Texts, actions: &mut Vec<WindowAction>) {
-        widgets::section(ui, "about", t.about, "", |ui| {
-            ui.label(RichText::new(t.about_text).weak());
-            let source = ui
-                .horizontal(|ui| {
-                    ui.label(format!("{} {}", t.version, self.version));
-                    ui.label(RichText::new("·").weak());
-                    ui.link(t.source_code).clicked()
-                })
-                .inner;
-            if source {
-                actions.push(WindowAction::OpenSource);
-            }
-        });
-    }
-
     /// What became of the last save, above the bar, where it is seen without scrolling. The layout here runs bottom
     /// up, so the lines are added last first.
     fn notice(&self, ui: &mut Ui, t: &Texts) {
@@ -329,6 +313,16 @@ impl SettingsWindow {
             }
         });
     }
+}
+
+/// What the app is, and where its source is. The bar along the bottom shows the version, so it is not repeated here.
+fn about(ui: &mut Ui, t: &Texts, actions: &mut Vec<WindowAction>) {
+    widgets::section(ui, "about", t.about, "", |ui| {
+        ui.label(RichText::new(t.about_text).weak());
+        if ui.link(t.source_code).clicked() {
+            actions.push(WindowAction::OpenSource);
+        }
+    });
 }
 
 /// One source's light and what it says.

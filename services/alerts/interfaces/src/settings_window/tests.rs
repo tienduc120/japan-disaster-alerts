@@ -43,9 +43,19 @@ fn flatten(shapes: Vec<Shape>) -> Vec<Shape> {
 /// Draws one pass of `window` at its own size, fed `events`, and returns what it asked for and the texts drawn with
 /// where each starts.
 fn pass(ctx: &Context, window: &mut SettingsWindow, events: Vec<Event>) -> (Vec<WindowAction>, Vec<(String, Pos2)>) {
+    pass_on(ctx, window, events, WINDOW_SIZE)
+}
+
+/// [`pass`] on a screen of `size`: a tall one shows every section without scrolling, so all of it is drawn.
+fn pass_on(
+    ctx: &Context,
+    window: &mut SettingsWindow,
+    events: Vec<Event>,
+    size: egui::Vec2,
+) -> (Vec<WindowAction>, Vec<(String, Pos2)>) {
     let input = RawInput {
         events,
-        screen_rect: Some(Rect::from_min_size(Pos2::ZERO, WINDOW_SIZE)),
+        screen_rect: Some(Rect::from_min_size(Pos2::ZERO, size)),
         ..RawInput::default()
     };
     let mut actions = Vec::new();
@@ -242,4 +252,32 @@ fn a_long_line_never_pushes_the_scroll_bar_out_of_the_window() {
         "the content is taller than the window, so a scroll bar shows"
     );
     assert!(bars.iter().all(|bar| bar.right() <= inner_right), "{bars:?}");
+}
+
+#[test]
+fn the_version_shows_once_even_with_about_open() {
+    let ctx = themed();
+    let mut window = window(Language::English, None);
+    let id = egui::Id::unique(("section", "about"));
+    egui::collapsing_header::CollapsingState::load_with_default_open(&ctx, id, true).store(&ctx);
+
+    let mut drawn = Vec::new();
+    for _ in 0..30 {
+        drawn = pass_on(&ctx, &mut window, vec![], egui::vec2(WINDOW_SIZE.x, 2000.0)).1;
+    }
+
+    assert!(
+        drawn.iter().any(|(text, _)| text == "Source code"),
+        "About is open and drawn"
+    );
+    let versions: Vec<&String> = drawn
+        .iter()
+        .map(|(text, _)| text)
+        .filter(|text| text.contains("1.0.0"))
+        .collect();
+    assert_eq!(
+        versions,
+        ["v1.0.0"],
+        "the bar shows the version, so About does not repeat it"
+    );
 }
