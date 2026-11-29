@@ -17,4 +17,4 @@ pub use files::{AppFiles, FOLDER};
 pub use mode::{AUTOSTART_ARG, Mode, POPUP_ARG, SETTINGS_ARG, mode};
 pub use popup::{PopupError, PopupNotifier, decode_popup, encode_popup};
 #[cfg(windows)]
-pub use settings_process::run_settings_window;
+pub use settings_process::{SETTINGS_CLASS, run_settings_window};

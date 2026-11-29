@@ -1,7 +1,7 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use super::{MessageWindow, PostError, post_to};
+use super::{MessageWindow, PostError, end_message_loop, post_to};
 use crate::AppMessage;
 
 fn unique_class(tag: &str) -> String {
@@ -9,11 +9,17 @@ fn unique_class(tag: &str) -> String {
 }
 
 #[test]
-fn posted_messages_reach_the_handler_until_quit() {
+fn posted_messages_reach_the_handler_until_it_ends_the_loop() {
     let class = unique_class("loop");
     let seen = Rc::new(RefCell::new(Vec::new()));
     let sink = Rc::clone(&seen);
-    let window = MessageWindow::new(&class, move |message| sink.borrow_mut().push(message)).unwrap();
+    let window = MessageWindow::new(&class, move |message| {
+        sink.borrow_mut().push(message);
+        if message == AppMessage::Quit {
+            end_message_loop();
+        }
+    })
+    .unwrap();
 
     post_to(&class, AppMessage::Reload).unwrap();
     post_to(&class, AppMessage::ShowSettings).unwrap();
@@ -23,7 +29,7 @@ fn posted_messages_reach_the_handler_until_quit() {
     assert_eq!(
         *seen.borrow(),
         [AppMessage::Reload, AppMessage::ShowSettings, AppMessage::Quit],
-        "each message arrives once, in order, and quit ends the loop"
+        "each message arrives once, in order, and the handler ends the loop"
     );
 }
 

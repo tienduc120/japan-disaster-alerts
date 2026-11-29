@@ -158,12 +158,19 @@ impl MessageWindow {
         self.hwnd
     }
 
-    /// Handles this thread's messages until [`AppMessage::Quit`] arrives or something posts a quit message, then
-    /// destroys the window.
+    /// Handles this thread's messages until [`end_message_loop`] is called on this thread, then destroys the window.
     pub fn run_loop(self) {
         pump_messages();
         drop(self);
     }
+}
+
+/// Ends the message loop of this thread once the messages already posted are handled. A message window only delivers
+/// messages, so the handler decides which one ends the program: a window run by another loop, such as the settings
+/// window's, takes [`AppMessage::Quit`] as a request to close itself.
+pub fn end_message_loop() {
+    // SAFETY: the call only posts a quit message to this thread's queue.
+    unsafe { PostQuitMessage(0) };
 }
 
 /// Takes this thread's messages and dispatches them until the quit message or a failure.
@@ -253,10 +260,6 @@ fn deliver(state: &State, wparam: WPARAM) {
     // A handler that is already running and posts to its own window would otherwise borrow twice.
     if let Ok(mut handler) = state.on_message.try_borrow_mut() {
         handler(message);
-    }
-    if message == AppMessage::Quit {
-        // SAFETY: the call only posts a quit message to this thread's queue.
-        unsafe { PostQuitMessage(0) };
     }
 }
 

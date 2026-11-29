@@ -1,5 +1,6 @@
 //! The settings window, a process of its own, so the background process never holds a graphics context. One window
 //! at a time; it saves through the settings use case and tells the background process to watch with the new settings.
+//! Its message window lets the background process close it on exit, and a second launch bring it to the front.
 
 use std::error::Error;
 use std::path::PathBuf;
@@ -14,8 +15,8 @@ use alerts_interfaces::{
 };
 use eframe::egui;
 use platform_windows::{
-    AppMessage, PostError, SingleInstanceGuard, open_url, post_to, roaming_app_data, set_start_with_windows,
-    starts_with_windows, system_fonts,
+    AppMessage, MessageWindow, PostError, SingleInstanceGuard, open_url, post_to, roaming_app_data,
+    set_start_with_windows, starts_with_windows, system_fonts,
 };
 
 use crate::popup::leave_running;
@@ -23,14 +24,35 @@ use crate::{AUTOSTART_ARG, AppFiles, BACKGROUND_CLASS, PopupNotifier};
 
 /// Keeps the window to one.
 const MUTEX: &str = r"Local\JapanDisasterAlerts.Settings";
+/// The settings window's message window, which the background process and a second launch post to.
+pub const SETTINGS_CLASS: &str = "JapanDisasterAlerts.Settings";
 const SIZE: [f32; 2] = [540.0, 620.0];
 const STATUS_EVERY: Duration = Duration::from_secs(1);
 const SOURCE_URL: &str = "https://github.com/tienduc120/japan-disaster-alerts";
 
-/// Opens the settings window and runs it until it is closed.
+/// What a message from another process asks of the open window.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum WindowRequest {
+    /// The background process is exiting, and the window would only show a program that no longer runs.
+    Close,
+    /// The person opened the settings again.
+    Front,
+}
+
+const fn request_for(message: AppMessage) -> Option<WindowRequest> {
+    match message {
+        AppMessage::Quit => Some(WindowRequest::Close),
+        AppMessage::ShowSettings => Some(WindowRequest::Front),
+        AppMessage::Reload | AppMessage::Wake => None,
+    }
+}
+
+/// Opens the settings window and runs it until it is closed. When it is already open, brings that one to the front.
 pub fn run_settings_window() -> ExitCode {
     let Ok(Some(_guard)) = SingleInstanceGuard::acquire(MUTEX) else {
-        // The window is already open.
+        if let Err(error) = post_to(SETTINGS_CLASS, AppMessage::ShowSettings) {
+            tracing::debug!(error = %error, "the open settings window could not be brought to the front");
+        }
         return ExitCode::SUCCESS;
     };
     let (Ok(config), Ok(exe)) = (roaming_app_data(), std::env::current_exe()) else {
@@ -64,7 +86,9 @@ pub fn run_settings_window() -> ExitCode {
                 Ok(folder) => install_system_font(&creation.egui_ctx, &folder)?,
                 Err(error) => tracing::warn!(error = %error, "the system fonts could not be found"),
             }
-            Ok(Box::new(SettingsApp::new(window, files, exe)))
+            let mut app = SettingsApp::new(window, files, exe);
+            app.listen(&creation.egui_ctx);
+            Ok(Box::new(app))
         }),
     );
     if started.is_ok() {
@@ -82,6 +106,8 @@ struct SettingsApp {
     read_at: Option<Instant>,
     title: &'static str,
     webhook_test: Option<Receiver<Result<(), String>>>,
+    /// The requests of other processes, and the window that receives them, alive as long as the app.
+    requests: Option<(Receiver<WindowRequest>, MessageWindow)>,
 }
 
 impl SettingsApp {
@@ -94,6 +120,38 @@ impl SettingsApp {
             exe,
             read_at: None,
             webhook_test: None,
+            requests: None,
+        }
+    }
+
+    /// Makes the message window on this thread, which the window's own loop pumps, and wakes the window for each
+    /// request. Without it the window still works, but stays open after an exit from the tray.
+    fn listen(&mut self, ctx: &egui::Context) {
+        let (sender, received) = mpsc::channel();
+        let ctx = ctx.clone();
+        let window = MessageWindow::new(SETTINGS_CLASS, move |message| {
+            if let Some(request) = request_for(message)
+                && sender.send(request).is_ok()
+            {
+                ctx.request_repaint();
+            }
+        });
+        match window {
+            Ok(window) => self.requests = Some((received, window)),
+            Err(error) => tracing::warn!(error = %error, "the settings window cannot be reached by the background"),
+        }
+    }
+
+    fn serve_requests(&self, ctx: &egui::Context) {
+        let Some((received, _)) = &self.requests else { return };
+        while let Ok(request) = received.try_recv() {
+            match request {
+                WindowRequest::Close => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
+                WindowRequest::Front => {
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
+                }
+            }
         }
     }
 
@@ -206,6 +264,7 @@ impl eframe::App for SettingsApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         self.refresh_status();
         self.poll_webhook_test();
+        self.serve_requests(ui.ctx());
         let actions = egui::CentralPanel::default().show(ui, |ui| self.window.ui(ui)).inner;
         let ctx = ui.ctx().clone();
         for action in actions {
@@ -253,3 +312,6 @@ fn describe(error: &dyn Error) -> String {
     }
     text
 }
+
+#[cfg(test)]
+mod tests;

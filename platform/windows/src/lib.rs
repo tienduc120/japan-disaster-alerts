@@ -42,7 +42,7 @@ pub use known_folder::{KnownFolderError, roaming_app_data, system_fonts};
 #[cfg(windows)]
 pub use message_box::show_message_box;
 #[cfg(windows)]
-pub use message_window::{CreateMessageWindowError, MessageWindow, PostError, post_to};
+pub use message_window::{CreateMessageWindowError, MessageWindow, PostError, end_message_loop, post_to};
 #[cfg(windows)]
 pub use monitor::{ScreenRect, is_on_a_monitor};
 pub use package::{EXECUTION_ALIAS, Install};

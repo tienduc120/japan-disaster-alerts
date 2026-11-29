@@ -12,14 +12,14 @@ use alerts_application::Settings;
 use alerts_infrastructure::{HistoryFile, OldProgram, SettingsFile};
 use alerts_interfaces::{TrayChoice, tray_menu, tray_tooltip};
 use platform_windows::{
-    AppMessage, MenuItem, MessageWindow, SingleInstanceGuard, Tray, TrayEvent, TrayIcon,
+    AppMessage, MenuItem, MessageWindow, PostError, SingleInstanceGuard, Tray, TrayEvent, TrayIcon, end_message_loop,
     old_program_starts_with_windows, post_to, roaming_app_data, show_message_box, trim_working_set,
 };
 use tokio::sync::mpsc::{self, UnboundedSender};
 use tokio_util::sync::CancellationToken;
 
 use crate::popup::leave_running;
-use crate::{AppFiles, Command, Engine, PopupNotifier, SETTINGS_ARG};
+use crate::{AppFiles, Command, Engine, PopupNotifier, SETTINGS_ARG, SETTINGS_CLASS};
 
 /// Keeps the background process to one per user.
 const MUTEX: &str = r"Local\JapanDisasterAlerts.Background";
@@ -171,6 +171,14 @@ fn import_old_program(files: &AppFiles) {
     }
 }
 
+/// An open settings window would otherwise stay after the program exits, showing a program that no longer runs.
+fn close_settings_window() {
+    match post_to(SETTINGS_CLASS, AppMessage::Quit) {
+        Ok(()) | Err(PostError::NotRunning) => {}
+        Err(error) => tracing::warn!(error = %error, "the settings window could not be closed"),
+    }
+}
+
 /// What the message loop and the tray act on.
 #[derive(Debug)]
 struct Shell {
@@ -189,7 +197,11 @@ impl Shell {
                 self.refresh_tray();
             }
             AppMessage::ShowSettings => self.open_settings(),
-            AppMessage::Quit => self.send(Command::Quit),
+            AppMessage::Quit => {
+                self.send(Command::Quit);
+                close_settings_window();
+                end_message_loop();
+            }
             AppMessage::Wake => {}
         }
     }
