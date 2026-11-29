@@ -4,7 +4,7 @@ Japan Disaster Alerts keeps what you set on your own PC and sends it nowhere els
 
 ## What it keeps
 
-- **Your settings**: the webhook address, the prefectures you chose, the earthquake strength, and the other choices in the settings window. They are kept in a file in your user folder (`%APPDATA%\japan-disaster-alerts`), or in the app's own storage when it is installed from the Microsoft Store.
+- **Your settings**: the webhook address, the prefectures you chose, the earthquake strength, the other choices in the settings window, and its light or dark theme. They are kept in files in your user folder (`%APPDATA%\japan-disaster-alerts`), or in the app's own storage when it is installed from the Microsoft Store.
 - **Its history**: which alerts it already sent and when it last read the feeds, so a restart does not send an alert twice. It is kept beside the settings.
 - **A log** of what it did, beside the settings, started afresh each time the program starts. It never holds the webhook address.
 

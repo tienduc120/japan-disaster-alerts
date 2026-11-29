@@ -1,6 +1,6 @@
 use alerts_application::{Language, Settings, SettingsProblem};
 
-use super::{Help, Notice, SettingsForm, problem_text};
+use super::{Notice, SettingsForm, problem_text};
 
 fn saved() -> Settings {
     Settings {
@@ -77,22 +77,6 @@ fn problems_speak_the_interface_language() {
     assert_eq!(
         problem_text(&SettingsProblem::WebhookNotHttp, Language::Japanese),
         "Webhookのアドレスは https:// か http:// で始まる必要があります。"
-    );
-}
-
-#[test]
-fn a_help_opens_and_closes_and_only_one_is_open() {
-    let mut form = SettingsForm::new(saved(), false);
-
-    form.toggle_help(Help::Webhook);
-    let webhook = form.help;
-    form.toggle_help(Help::Popup);
-    let popup = form.help;
-    form.toggle_help(Help::Popup);
-
-    assert_eq!(
-        (webhook, popup, form.help),
-        (Some(Help::Webhook), Some(Help::Popup), None)
     );
 }
 

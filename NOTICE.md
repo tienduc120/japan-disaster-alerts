@@ -5,7 +5,7 @@ Only MIT, BSD, and Apache-2.0 material is brought in. For each item keep the ups
 ## Vendored or adapted
 
 - `icon/app.ico` is the icon of japan-emergency-alerts, the owner's own artwork, under the project license.
-- The rules, gates, and skills come from rust-base, and the desktop changes to them from CuaKey, as do the Win32 modules in `platform/windows` (tray, message window, single instance, known folders, package and startup task, working set, browser, monitor): both are the owner's own MIT-licensed work, under the same copyright holder as this repository.
+- The rules, gates, and skills come from rust-base, and the desktop changes to them from CuaKey, as do the Win32 modules in `platform/windows` (tray, message window, single instance, known folders, package and startup task, working set, browser, monitor) and the settings window's Windows 11 theme, checkbox, radio button, and theme button in `services/alerts/interfaces` (`theme.rs`, `widgets.rs`): both are the owner's own MIT-licensed work, under the same copyright holder as this repository.
 
 ## Crates (used as dependencies, not copied)
 

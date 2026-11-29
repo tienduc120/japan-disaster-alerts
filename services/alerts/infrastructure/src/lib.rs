@@ -18,6 +18,7 @@ mod test_folder;
 #[cfg(test)]
 mod test_server;
 mod webhook;
+mod window_file;
 
 pub use go_import::{OLD_FOLDER, OldHistory, OldProgram, OldProgramError};
 pub use history_file::{HistoryFile, HistoryFileError};
@@ -28,3 +29,4 @@ pub use reqwest::Client as HttpClient;
 pub use settings_file::SettingsFile;
 pub use status_file::{StatusFile, StatusFileError};
 pub use webhook::{WebhookError, WebhookSender};
+pub use window_file::{WindowFile, WindowFileError};

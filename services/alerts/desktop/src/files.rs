@@ -15,6 +15,8 @@ pub struct AppFiles {
     pub history: PathBuf,
     pub status: PathBuf,
     pub log: PathBuf,
+    /// How the settings window looks: kept apart from the settings, since it changes without Save.
+    pub window: PathBuf,
     /// The folder of the program this one replaces, beside this one.
     pub old_program: PathBuf,
 }
@@ -28,6 +30,7 @@ impl AppFiles {
             history: folder.join("history.json"),
             status: folder.join("status.json"),
             log: folder.join("log.txt"),
+            window: folder.join("window.json"),
             old_program: config.join(OLD_FOLDER),
             folder,
         }

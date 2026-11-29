@@ -1,19 +1,7 @@
-//! The settings window's state, as plain data: what each control holds, which help is open, and what the window says.
+//! The settings window's state, as plain data: what each control holds and what the window says.
 //! The window draws it, and a test reads it.
 
 use alerts_application::{Language, Settings, SettingsProblem, region_choices};
-
-/// A control whose `?` explains it.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Help {
-    Webhook,
-    Strength,
-    Popup,
-    TrayIcon,
-    Places,
-    StartWithWindows,
-    Heartbeat,
-}
 
 /// What the window says under its controls.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -42,7 +30,6 @@ pub struct SettingsForm {
     /// One box per prefecture, by code from 1; the chosen ones are kept while the whole country is ticked.
     pub chosen: [bool; 47],
     pub start_with_windows: bool,
-    pub help: Option<Help>,
     pub notice: Option<Notice>,
     pub webhook_test: TestState,
     pub popup_test: TestState,
@@ -64,7 +51,6 @@ impl SettingsForm {
             draft: settings.clone(),
             chosen,
             start_with_windows,
-            help: None,
             notice: None,
             webhook_test: TestState::Idle,
             popup_test: TestState::Idle,
@@ -110,11 +96,6 @@ impl SettingsForm {
             .map(|problem| problem_text(problem, self.language()))
             .collect();
         self.notice = Some(Notice::Problems(texts));
-    }
-
-    /// Opens a control's help, or closes it when it is open.
-    pub fn toggle_help(&mut self, help: Help) {
-        self.help = if self.help == Some(help) { None } else { Some(help) };
     }
 
     /// The chosen places in a few words, for the folded "Where are you?" line.

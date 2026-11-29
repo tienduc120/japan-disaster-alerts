@@ -5,10 +5,13 @@ mod fonts;
 mod settings_form;
 mod settings_window;
 mod texts;
+mod theme;
 mod tray_menu;
+mod widgets;
 
 pub use fonts::{FontError, install_system_font};
-pub use settings_form::{Help, Notice, SettingsForm, TestState, problem_text};
-pub use settings_window::{SettingsWindow, WindowAction};
+pub use settings_form::{Notice, SettingsForm, TestState, problem_text};
+pub use settings_window::{SettingsWindow, WINDOW_SIZE, WindowAction};
 pub use texts::{Texts, texts};
+pub use theme::apply as apply_look;
 pub use tray_menu::{TrayChoice, TrayEntry, tray_menu, tray_tooltip};

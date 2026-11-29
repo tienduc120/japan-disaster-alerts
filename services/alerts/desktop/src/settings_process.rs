@@ -9,9 +9,10 @@ use std::sync::mpsc::{self, Receiver};
 use std::time::{Duration, Instant};
 
 use alerts_application::{SaveSettingsError, SettingsKeeper, Webhook};
-use alerts_infrastructure::{SettingsFile, StatusFile, WebhookSender, http_client};
+use alerts_infrastructure::{SettingsFile, StatusFile, WebhookSender, WindowFile, http_client};
 use alerts_interfaces::{
-    Notice, SettingsForm, SettingsWindow, TestState, WindowAction, install_system_font, problem_text,
+    Notice, SettingsForm, SettingsWindow, TestState, WINDOW_SIZE, WindowAction, apply_look, install_system_font,
+    problem_text,
 };
 use eframe::egui;
 use platform_windows::{
@@ -26,9 +27,9 @@ use crate::{AUTOSTART_ARG, AppFiles, BACKGROUND_CLASS, PopupNotifier};
 const MUTEX: &str = r"Local\JapanDisasterAlerts.Settings";
 /// The settings window's message window, which the background process and a second launch post to.
 pub const SETTINGS_CLASS: &str = "JapanDisasterAlerts.Settings";
-const SIZE: [f32; 2] = [540.0, 620.0];
 const STATUS_EVERY: Duration = Duration::from_secs(1);
 const SOURCE_URL: &str = "https://github.com/tienduc120/japan-disaster-alerts";
+const AUTHOR_URL: &str = "https://github.com/tienduc120";
 
 /// What a message from another process asks of the open window.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -65,12 +66,14 @@ pub fn run_settings_window() -> ExitCode {
         .flatten()
         .unwrap_or_default();
     let start = starts_with_windows().unwrap_or(false);
-    let window = SettingsWindow::new(SettingsForm::new(settings, start), env!("CARGO_PKG_VERSION"));
+    // A look that cannot be read follows Windows: it is not worth stopping the window for.
+    let theme = WindowFile::new(files.window.clone()).theme().ok().flatten();
+    let window = SettingsWindow::new(SettingsForm::new(settings, start), env!("CARGO_PKG_VERSION"), theme);
     let title = window.title();
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title(title)
-            .with_inner_size(SIZE)
+            .with_inner_size(WINDOW_SIZE)
             .with_resizable(false)
             .with_maximize_button(false),
         centered: true,
@@ -86,6 +89,7 @@ pub fn run_settings_window() -> ExitCode {
                 Ok(folder) => install_system_font(&creation.egui_ctx, &folder)?,
                 Err(error) => tracing::warn!(error = %error, "the system fonts could not be found"),
             }
+            apply_look(&creation.egui_ctx);
             let mut app = SettingsApp::new(window, files, exe);
             app.listen(&creation.egui_ctx);
             Ok(Box::new(app))
@@ -185,9 +189,11 @@ impl SettingsApp {
                 ctx.send_viewport_cmd(egui::ViewportCommand::Close);
             }
             WindowAction::Close => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
-            WindowAction::OpenSource => {
-                if let Err(error) = open_url(SOURCE_URL) {
-                    tracing::warn!(error = %error, "the link could not be opened");
+            WindowAction::OpenSource => open_link(SOURCE_URL),
+            WindowAction::OpenAuthor => open_link(AUTHOR_URL),
+            WindowAction::SetTheme(theme) => {
+                if let Err(error) = WindowFile::new(self.files.window.clone()).set_theme(theme) {
+                    tracing::warn!(error = %error, "the theme could not be kept for next time");
                 }
             }
         }
@@ -265,7 +271,7 @@ impl eframe::App for SettingsApp {
         self.refresh_status();
         self.poll_webhook_test();
         self.serve_requests(ui.ctx());
-        let actions = egui::CentralPanel::default().show(ui, |ui| self.window.ui(ui)).inner;
+        let actions = self.window.show(ui);
         let ctx = ui.ctx().clone();
         for action in actions {
             self.act(action, &ctx);
@@ -299,6 +305,12 @@ fn tell_background(exe: &PathBuf, message: AppMessage) {
             }
         }
         Err(error) => tracing::debug!(error = %error, ?message, "the background process was not told"),
+    }
+}
+
+fn open_link(url: &str) {
+    if let Err(error) = open_url(url) {
+        tracing::warn!(error = %error, "the link could not be opened");
     }
 }
 

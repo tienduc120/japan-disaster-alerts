@@ -2,6 +2,7 @@
 //! values and returns its own result and error types, so delivery never handles a domain type.
 
 mod activity;
+mod appearance;
 mod channels;
 mod choices;
 mod heartbeat;
@@ -13,6 +14,7 @@ mod snapshot;
 pub mod testing;
 
 pub use activity::{Activity, ActivityLog, MAX_ACTIVITY, Outcome};
+pub use appearance::Theme;
 pub use channels::{Channels, DeliveryError};
 pub use choices::{PrefectureChoice, RegionChoice, StrengthChoice, region_choices, strength_choices};
 pub use heartbeat::{StatusReport, StatusSender, status_text};
