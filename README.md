@@ -4,8 +4,6 @@ A small Windows app for travelers in Japan who do not receive Japan's cell-broad
 
 It is an unofficial relay: it does not replace the alerts on a Japanese phone.
 
-Not released yet. Until it is, use [japan-emergency-alerts](https://github.com/tienduc120/japan-emergency-alerts), the program it replaces.
-
 ![The settings window: how each alert source is doing, the webhook, earthquake strength, pop-up, and tray icon, and the sections that fold](docs/images/settings-window.png)
 
 ## Install and use
