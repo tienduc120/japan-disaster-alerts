@@ -15,6 +15,7 @@ thiserror = { workspace = true, features = ["std"] }
 tracing = { workspace = true }
 windows = { workspace = true, features = [
   "ApplicationModel",
+  "ApplicationModel_Activation",
   "Foundation",
   "Win32_Foundation",
   "Win32_Graphics_Gdi",

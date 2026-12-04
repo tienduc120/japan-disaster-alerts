@@ -49,7 +49,7 @@ pub use package::{EXECUTION_ALIAS, Install};
 #[cfg(windows)]
 pub use package::{ProgramPathError, program_path};
 #[cfg(windows)]
-pub use package_startup::PACKAGE_STARTUP_TASK_ID;
+pub use package_startup::{PACKAGE_STARTUP_TASK_ID, started_by_startup_task};
 #[cfg(windows)]
 pub use single_instance::{Guard as SingleInstanceGuard, SingleInstanceError};
 pub use startup::{AUTOSTART_ARG, run_value};

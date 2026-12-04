@@ -4,10 +4,12 @@
 use std::process::ExitCode;
 
 use alerts_desktop::{Mode, mode};
+#[cfg(windows)]
+use platform_windows::started_by_startup_task;
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    match mode(&args) {
+    match mode(&args, started_by_startup_task) {
         Mode::Background { autostart } => background(autostart),
         Mode::Settings => settings_window(),
         Mode::Popup => popup(),
@@ -40,6 +42,12 @@ fn settings_window() -> ExitCode {
 #[cfg(not(windows))]
 fn settings_window() -> ExitCode {
     ExitCode::FAILURE
+}
+
+/// Only Windows starts the app when the user signs in.
+#[cfg(not(windows))]
+const fn started_by_startup_task() -> bool {
+    false
 }
 
 /// The app runs on Windows only; another system builds it for the tests.

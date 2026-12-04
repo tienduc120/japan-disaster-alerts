@@ -19,13 +19,16 @@ pub enum Mode {
 }
 
 /// The mode for the arguments after the program's name. Anything else starts the background process, as a double
-/// click does.
-pub fn mode(args: &[String]) -> Mode {
+/// click does, quietly when `started_by_windows` says the Store package's startup task started it at sign-in, since
+/// the task cannot pass the `autostart` marker.
+pub fn mode(args: &[String], started_by_windows: impl FnOnce() -> bool) -> Mode {
     match args.first().map(String::as_str) {
         Some(SETTINGS_ARG) => Mode::Settings,
         Some(POPUP_ARG) => Mode::Popup,
         Some(AUTOSTART_ARG) => Mode::Background { autostart: true },
-        _ => Mode::Background { autostart: false },
+        _ => Mode::Background {
+            autostart: started_by_windows(),
+        },
     }
 }
 
