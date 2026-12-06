@@ -4,14 +4,31 @@ A small Windows app for travelers in Japan who do not receive Japan's cell-broad
 
 It is an unofficial relay: it does not replace the alerts on a Japanese phone.
 
+<a href="https://apps.microsoft.com/detail/9NLJGQQ6MGVP?cid=DevShareMCLPCS"><img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Get it from Microsoft" width="200"></a>
+
+## Install
+
+**Official version, from the Microsoft Store** (recommended): free, signed by Microsoft so Windows trusts it, and it updates itself. Click the badge above, or search for **Japan Disaster Alerts** in the Microsoft Store app, or open Terminal and run:
+
+```
+winget install 9NLJGQQ6MGVP
+```
+
+**Unofficial version, outside the Store**: the same app, but not signed, so Windows may warn about it, and it updates only when you run `winget upgrade`. Open Terminal and run:
+
+```
+winget install -e --id TienDuc.JapanDisasterAlerts
+```
+
+Or download `japan-disaster-alerts_<version>_windows_amd64.exe` from [Releases](https://github.com/tienduc120/japan-disaster-alerts/releases) and check it against `SHA256SUMS`.
+
+Install only one of the two versions.
+
+## Use
+
+Open Japan Disaster Alerts from the Start menu, choose where alerts go (a pop-up, a webhook, or both) and where you are, and press Save. It keeps watching from the tray icon; Close hides the window, Exit stops the program. Settings and history from japan-emergency-alerts are taken over on the first start.
+
 ![The settings window: how each alert source is doing, the webhook, earthquake strength, pop-up, and tray icon, and the sections that fold](docs/images/settings-window.png)
-
-## Install and use
-
-- **Microsoft Store**: [Japan Disaster Alerts](https://apps.microsoft.com/detail/9NLJGQQ6MGVP), signed and updated by the Store.
-- **Download**: `japan-disaster-alerts_<version>_windows_amd64.exe` from [Releases](https://github.com/tienduc120/japan-disaster-alerts/releases), checked against `SHA256SUMS`. Windows may warn about an unsigned download.
-
-Open it, choose where alerts go (a pop-up, a webhook, or both) and where you are, and press Save. It keeps watching from the tray icon; Close hides the window, Exit stops the program. Settings and history from japan-emergency-alerts are taken over on the first start.
 
 ## How it works
 
