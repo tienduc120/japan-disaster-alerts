@@ -12,7 +12,7 @@ A packaged app runs differently: its writes under `HKCU` and new files under `%A
 ## Decision
 
 1. **A version tag builds the release** (`release.yml`): the executable on its own, named `japan-disaster-alerts_<tag>_windows_amd64.exe`, a zip with it and the README, license, notice, and privacy policy, and `SHA256SUMS` for both, in a draft release the maintainer checks and publishes. They are unsigned.
-2. **The same run packs the Store package** with `cargo xtask msix`, from `services/alerts/desktop/package/AppxManifest.xml` and its logos, with MakeAppx from the Windows SDK, and keeps it as a workflow artifact; the maintainer uploads it in Partner Center. An unsigned package installs nowhere else, so it is not a release asset.
+2. **The same run packs the Store package** with `cargo xtask msix`, from `services/alerts/desktop/package/AppxManifest.xml` and its logos, with MakeAppx from the Windows SDK and a resource index from MakePri (without it Windows draws the small logo on a square of the accent color), and keeps it as a workflow artifact; the maintainer uploads it in Partner Center. An unsigned package installs nowhere else, so it is not a release asset.
 3. **The package version is the workspace version with a fourth part of 0**, and a tag that differs from the workspace version fails the run.
 4. **Starting with Windows** uses the per-user `Run` value with the autostart marker for the loose executable, and the package's startup task (`windows.startupTask`, off until the person turns it on) for a Store install.
 5. **The manifest asks only for `runFullTrust` and `internetClient`.** The app needs no elevation.

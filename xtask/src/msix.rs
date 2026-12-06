@@ -1,5 +1,5 @@
 //! `cargo xtask msix`: packs the release build into the MSIX package the Microsoft Store signs and delivers
-//! (ADR-0018). Nothing is signed here. `--register` registers the staged files with Windows instead, which Developer
+//! (ADR-0018), with the resource index that lets Windows find the logos made for each size. Nothing is signed here. `--register` registers the staged files with Windows instead, which Developer
 //! Mode allows, to try the packaged app on this PC.
 
 use std::fs;
@@ -19,6 +19,8 @@ const STAGING: &str = "target/msix/layout";
 const SDK_BIN: &str = r"C:\Program Files (x86)\Windows Kits\10\bin";
 /// The text in the manifest the version is written over, once.
 const VERSION_PLACEHOLDER: &str = r#"Version="0.0.0.0""#;
+/// Where the manifest names a language the package is made for.
+const LANGUAGE_ATTRIBUTE: &str = r#"<Resource Language=""#;
 
 /// Stages the package from `exe` (the release build when `None`), then packs it, or registers it when `register`.
 pub(crate) fn run(root: &Path, exe: Option<&Path>, register: bool, out: &mut impl Write) -> Result<bool> {
@@ -33,6 +35,7 @@ pub(crate) fn run(root: &Path, exe: Option<&Path>, register: bool, out: &mut imp
     }
     let staging = root.join(STAGING);
     stage(root, &exe, &version, &staging)?;
+    index_resources(&staging, &root.join(OUT_DIR))?;
     if register {
         register_layout(&staging)?;
         writeln!(
@@ -81,9 +84,37 @@ fn stage(root: &Path, exe: &Path, version: &str, staging: &Path) -> Result<()> {
     Ok(())
 }
 
+/// Writes `resources.pri` into `staging` with the newest Windows SDK's `makepri`, its configuration in `out_dir`.
+/// Without the index, Windows finds only the files the manifest names, so it misses the logos without a plate and
+/// draws the taskbar's on a square of the accent color.
+fn index_resources(staging: &Path, out_dir: &Path) -> Result<()> {
+    let manifest = staging.join("AppxManifest.xml");
+    let text = fs::read_to_string(&manifest).with_context(|| format!("reading {}", manifest.display()))?;
+    let config = out_dir.join("priconfig.xml");
+    fs::write(&config, pri_config(&text)?).with_context(|| format!("writing {}", config.display()))?;
+    let makepri = sdk_tool("makepri.exe")?;
+    let status = Command::new(&makepri)
+        .arg("new")
+        .arg("/pr")
+        .arg(staging)
+        .arg("/cf")
+        .arg(&config)
+        .arg("/mn")
+        .arg(&manifest)
+        .arg("/of")
+        .arg(staging.join("resources.pri"))
+        .arg("/o")
+        .status()
+        .with_context(|| format!("running {}", makepri.display()))?;
+    if !status.success() {
+        bail!("makepri could not index the package's resources ({status})");
+    }
+    Ok(())
+}
+
 /// Packs `staging` into `package` with the newest Windows SDK's `makeappx`.
 fn pack(staging: &Path, package: &Path) -> Result<()> {
-    let makeappx = makeappx()?;
+    let makeappx = sdk_tool("makeappx.exe")?;
     let status = Command::new(&makeappx)
         .arg("pack")
         .arg("/o")
@@ -99,13 +130,14 @@ fn pack(staging: &Path, package: &Path) -> Result<()> {
     Ok(())
 }
 
-fn makeappx() -> Result<PathBuf> {
+/// The newest Windows SDK's x64 tool named `name`.
+fn sdk_tool(name: &str) -> Result<PathBuf> {
     let folders: Vec<String> = fs::read_dir(SDK_BIN)
         .with_context(|| format!("no Windows SDK in {SDK_BIN}; install it with Visual Studio Build Tools"))?
         .filter_map(|entry| entry.ok()?.file_name().into_string().ok())
         .collect();
     let sdk = newest_sdk(folders.iter().map(String::as_str)).context("no versioned Windows SDK in its bin folder")?;
-    Ok(Path::new(SDK_BIN).join(sdk).join("x64").join("makeappx.exe"))
+    Ok(Path::new(SDK_BIN).join(sdk).join("x64").join(name))
 }
 
 /// Registers the package staged in `staging`, replacing a registration of any version.
@@ -150,6 +182,41 @@ pub(crate) fn stamp_version(manifest: &str, version: &str) -> Result<String> {
         );
     }
     Ok(manifest.replace(VERSION_PLACEHOLDER, &format!(r#"Version="{version}""#)))
+}
+
+/// The `makepri` configuration for a package whose default language is the first that `manifest` declares. It
+/// indexes the files by the qualifiers in their names, such as the logos' `targetsize-24_altform-unplated`, and
+/// nothing else.
+pub(crate) fn pri_config(manifest: &str) -> Result<String> {
+    let language = manifest
+        .split_once(LANGUAGE_ATTRIBUTE)
+        .and_then(|(_, rest)| rest.split_once('"'))
+        .map(|(language, _)| language)
+        .filter(|language| !language.is_empty())
+        .context("the manifest declares no <Resource Language=\"..\" />, which the resource index needs")?;
+    Ok(format!(
+        r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<resources targetOsVersion="10.0.0" majorVersion="1">
+  <index root="\" startIndexAt="\">
+    <default>
+      <qualifier name="Language" value="{language}"/>
+      <qualifier name="Contrast" value="standard"/>
+      <qualifier name="Scale" value="100"/>
+      <qualifier name="HomeRegion" value="001"/>
+      <qualifier name="TargetSize" value="256"/>
+      <qualifier name="LayoutDirection" value="LTR"/>
+      <qualifier name="Theme" value="dark"/>
+      <qualifier name="AlternateForm" value=""/>
+      <qualifier name="DXFeatureLevel" value="DX9"/>
+      <qualifier name="Configuration" value=""/>
+      <qualifier name="DeviceFamily" value="Universal"/>
+      <qualifier name="Custom" value=""/>
+    </default>
+    <indexer-config type="folder" foldernameAsQualifier="true" filenameAsQualifier="true" qualifierDelimiter="."/>
+  </index>
+</resources>
+"#
+    ))
 }
 
 /// The newest Windows SDK among the folder names in its `bin` folder.
