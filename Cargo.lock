@@ -42,7 +42,7 @@ dependencies = [
 
 [[package]]
 name = "alerts-application"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "alerts-domain",
  "jiff",
@@ -54,7 +54,7 @@ dependencies = [
 
 [[package]]
 name = "alerts-desktop"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "alerts-application",
  "alerts-domain",
@@ -75,7 +75,7 @@ dependencies = [
 
 [[package]]
 name = "alerts-domain"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "jiff",
  "thiserror 2.0.21",
@@ -83,7 +83,7 @@ dependencies = [
 
 [[package]]
 name = "alerts-infrastructure"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "alerts-application",
  "alerts-domain",
@@ -105,7 +105,7 @@ dependencies = [
 
 [[package]]
 name = "alerts-interfaces"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "alerts-application",
  "egui",
@@ -787,7 +787,7 @@ dependencies = [
 
 [[package]]
 name = "example-application"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "example-domain",
  "platform-clock",
@@ -797,7 +797,7 @@ dependencies = [
 
 [[package]]
 name = "example-desktop"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "example-application",
  "example-infrastructure",
@@ -810,7 +810,7 @@ dependencies = [
 
 [[package]]
 name = "example-domain"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "jiff",
  "thiserror 2.0.21",
@@ -818,7 +818,7 @@ dependencies = [
 
 [[package]]
 name = "example-infrastructure"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "example-application",
  "example-domain",
@@ -828,7 +828,7 @@ dependencies = [
 
 [[package]]
 name = "example-interfaces"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "example-application",
  "platform-clock",
@@ -2076,14 +2076,14 @@ checksum = "b4596b6d070b27117e987119b4dac604f3c58cfb0b191112e24771b2faeac1a6"
 
 [[package]]
 name = "platform-clock"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "jiff",
 ]
 
 [[package]]
 name = "platform-task"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "thiserror 2.0.21",
  "tokio",
@@ -2092,7 +2092,7 @@ dependencies = [
 
 [[package]]
 name = "platform-windows"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "thiserror 2.0.21",
  "tracing",
@@ -3558,7 +3558,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
 
 [[package]]
 name = "xtask"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "anyhow",
  "cargo_metadata",
