@@ -7,11 +7,9 @@ rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
-[dependencies]
-thiserror = { workspace = true, features = ["std"] }
-
 # The bindings only build for Windows, so the modules that use them do too.
 [target.'cfg(windows)'.dependencies]
+thiserror = { workspace = true, features = ["std"] }
 tracing = { workspace = true }
 windows = { workspace = true, features = [
   "ApplicationModel",
