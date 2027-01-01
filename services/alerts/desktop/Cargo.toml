@@ -15,7 +15,6 @@ path = "src/main.rs"
 alerts-application = { path = "../application" }
 alerts-domain = { path = "../domain" }
 alerts-infrastructure = { path = "../infrastructure" }
-alerts-interfaces = { path = "../interfaces" }
 jiff = { workspace = true, features = ["std"] }
 platform-clock = { workspace = true }
 platform-task = { workspace = true }
@@ -23,11 +22,12 @@ thiserror = { workspace = true, features = ["std"] }
 tokio = { workspace = true, features = ["macros", "rt", "sync", "time"] }
 tokio-util = { workspace = true }
 tracing = { workspace = true }
-tracing-subscriber = { workspace = true }
 
 [target.'cfg(windows)'.dependencies]
+alerts-interfaces = { path = "../interfaces" }
 eframe = { workspace = true }
 platform-windows = { workspace = true }
+tracing-subscriber = { workspace = true }
 
 [target.'cfg(windows)'.build-dependencies]
 winresource = { workspace = true }
