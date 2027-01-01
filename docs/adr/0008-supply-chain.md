@@ -1,6 +1,6 @@
 # 0008 - Supply chain
 
-- **Status**: accepted
+- **Status**: accepted; decisions 1 and 3 in part superseded by 0019
 - **Date**: 2026-11-12
 
 ## Context

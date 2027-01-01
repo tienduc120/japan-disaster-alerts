@@ -1,3 +1,0 @@
-enforcer = "clippy"
-contains = "clippy::unused_result_ok"
-doc = "an error is never thrown away with .ok() (Microsoft)"

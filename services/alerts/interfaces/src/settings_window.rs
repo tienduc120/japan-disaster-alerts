@@ -261,8 +261,7 @@ impl SettingsWindow {
         let recent = self
             .snapshot
             .as_ref()
-            .map(|snapshot| snapshot.recent.as_slice())
-            .unwrap_or_default();
+            .map_or_default(|snapshot| snapshot.recent.as_slice());
         widgets::section(ui, "recent", t.recent, &recent.len().to_string(), |ui| {
             if recent.is_empty() {
                 ui.label(RichText::new(t.nothing_yet).weak());
@@ -401,8 +400,7 @@ fn strength_box(ui: &mut Ui, t: &Texts, value: &mut String, language: Language, 
     let selected = choices
         .iter()
         .find(|choice| choice.value == value.as_str())
-        .map(wording)
-        .unwrap_or_default();
+        .map_or_default(wording);
     ui.scope(|ui| {
         // As tall as the field and the buttons beside it.
         ui.spacing_mut().interact_size.y = BUTTON_SIZE.y;

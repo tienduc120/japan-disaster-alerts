@@ -1,3 +1,0 @@
-enforcer = "clippy"
-contains = "missing_debug_implementations"
-doc = "every public type implements Debug (Microsoft, Fuchsia, rust-lang)"

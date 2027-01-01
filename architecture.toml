@@ -1,5 +1,5 @@
-# Layer rules for strict DDD and clean architecture, checked by `cargo xtask arch` against the real dependency graph
-# (`cargo metadata`). Protected: never loosen a rule to make a change pass. Every rule has a fixture in fixtures/.
+# Layer rules for strict DDD and clean architecture, checked by `cargo xtask verify` against the real dependency graph
+# (`cargo metadata`). Protected: never loosen a rule to make a change pass. The shared fixtures in rust-base prove it.
 #
 # Where a crate lives decides its kind:
 #   services/<service>/<layer>   one of the layer kinds below; its package is named <service>-<layer>
@@ -14,6 +14,13 @@
 #   deny      external crates it must not depend on
 #   no_std    its lib.rs must start with #![no_std], so the compiler keeps I/O, threads, and the clock out
 # The rules apply to normal and build dependencies. Dev-dependencies may add external test crates, but obey `layers`.
+
+# The one crate that may hold unsafe code (ADR-0014).
+unsafe_crate = "platform-windows"
+
+# Shared fixtures for rules this repository does not have.
+[skip_fixtures]
+axum-serve = "there is no server here"
 
 [kinds.domain]
 # The domain is pure: rules and values, nothing that touches the world. Time arrives as a value.

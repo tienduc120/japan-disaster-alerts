@@ -9,7 +9,7 @@ The decisions behind it: [docs/adr/](docs/adr/README.md). Do not report a rule a
 ## How to work
 
 - **Red, then green.** Write the failing test, run that crate's tests and watch it go red for the right reason, make it pass, run them again: `cargo nextest run -p <crate>`. Between steps that is the only check you run.
-- **The hooks run the gates.** The pre-commit hook runs `cargo xtask verify`, the pre-push hook and CI run `--full`, and a rejected commit names exactly what to fix. Run `verify` by hand only to read a failure in full (the logs are in `.xtask/logs`).
+- **The hooks run the gates.** The pre-commit hook runs `cargo xtask verify --quick`, the pre-push hook and CI run `cargo xtask verify`, and a rejected commit names exactly what to fix. Run `verify` by hand only to read a failure in full (the logs are in `.xtask/logs`).
 - **Write Rust-shaped code**, idiomatic to Rust rather than ported line by line from the Go program. For an idiom you are unsure of, read the [Microsoft Pragmatic Rust Guidelines](https://microsoft.github.io/rust-guidelines/agents/all.txt).
 
 ## Commands
@@ -19,7 +19,7 @@ Run from the repository root. There is no Make; `cargo xtask` is the command sur
 | Need | Command |
 | --- | --- |
 | Tests (the TDD loop) | `cargo nextest run -p <crate>` (never `cargo test`: it has no per-test timeout; nextest kills a test after two minutes) |
-| Run the gates (hooks and CI do this) | `cargo xtask verify`; `--full` adds cargo-deny, unused dependencies, docs, and the rules proof |
+| Run the gates (hooks and CI do this) | `cargo xtask verify`; `--quick` runs only format, the layer, manifest, and source rules, and spelling |
 | Prove every rule fires on its fixture | `cargo xtask rules` |
 | Check the toolchain and pinned tools | `cargo xtask doctor` (prints the install command for anything missing) |
 | Install the git hooks (once per clone) | `lefthook install` |
@@ -45,9 +45,9 @@ Run from the repository root. There is no Make; `cargo xtask` is the command sur
 - **Real webhook URLs never enter the repository**, not in tests, fixtures, or docs.
 - **Suppress a lint only with `#[expect(lint, reason = "...")]` on the one item that needs it.** `#[allow]` and crate-wide `#![allow]` are refused. A suppression is debt: say so to the user.
 - **A new dependency is a decision, not an edit.** Versions live once in the root `Cargo.toml` (`[workspace.dependencies]`), which is protected; a member writes `{ workspace = true }`. Propose it with an ADR, and credit it in the README.
-- **Never weaken a gate to make a change pass.** `Cargo.toml`, `clippy.toml`, `architecture.toml`, `deny.toml`, the other root configs, `xtask/src/gates`, and `fixtures/` are the rules that judge you: change them only with the user's explicit approval. Fix the cause instead.
-- **Every rule has a fixture.** A new or changed rule gets a violation fixture in `fixtures/violations/<id>/` with a `rule.toml` naming its enforcer (`clippy` or `gates`) and the text it must report, and `cargo xtask rules` must stay green. The clean twin in `fixtures/clean/` must stay free of findings.
-- **Never bypass git hooks** (`--no-verify`, `LEFTHOOK=0`). `lefthook.yml` runs `verify` before each commit, `commitmsg` on the message, and `verify --full` before a push.
+- **Never weaken a gate to make a change pass.** `Cargo.toml`, `clippy.toml`, `architecture.toml`, `deny.toml`, the other root configs, and `fixtures/` are the rules that judge you: change them only with the user's explicit approval. Fix the cause instead.
+- **Every rule has a fixture.** The gates and the fixtures that prove them come from [rust-base](https://github.com/tienduc120/rust-base) by version (ADR-0019): change a shared rule there, then move the tag in the root `Cargo.toml`. A rule of this repository's own gets a violation fixture in `fixtures/violations/<id>/` with a `rule.toml` naming its enforcer and the text it must report. `cargo xtask rules` must stay green.
+- **Never bypass git hooks** (`--no-verify`, `LEFTHOOK=0`). `lefthook.yml` runs `verify --quick` before each commit, `commitmsg` on the message, and `verify` before a push.
 - **A `refactor:` commit may only add tests**, never change an existing test line (the commit-msg hook enforces it): a changed expectation means behaviour changed, so it is a `fix:` or `feat:`.
 - **Evidence, not claims.** "Tests pass" means you ran them and saw the result. Name every step you skipped and why.
 - **Comments say why**, never what, and stay short. Conventional Commits: `type(scope): subject`, imperative, lowercase, at most 72 characters.
@@ -88,7 +88,7 @@ Enforced, each with a fixture:
 - **Source rules** (syn): aggregate shape, `restore` only in infrastructure, no `extern crate std` in a `no_std` crate, no inline test modules, no crate-wide `#![allow]`, and outside `platform-windows` the lint name `unsafe_code` only inside `deny(..)` or `forbid(..)`, in any attribute or macro, test code included.
 - **Rules from published guides** (`cargo xtask verify`, ADR-0013): no `assert!` outside tests (`debug_assert!` is fine); domain values with private fields and fallible construction (no `pub` field, `Deref`, or `From<primitive>`); no mutable statics in services; no direct file, network, process, or environment access in the application layer; no `#[path]`; error messages lowercase with no trailing period; log values as fields, not inside the message; no glob re-exports; overflow checks on in release and never turned off; no build flags from the environment (`RUSTFLAGS`, `RUSTC_WRAPPER`).
 - **Lints** (`Cargo.toml`, `clippy.toml`): clippy `all` and `pedantic` at deny, plus picked restriction lints: no `unwrap`/`expect`/`panic`/`todo`/indexing outside tests, no `println!`, no `mod.rs`, no wildcard arm on an enum, no `#[allow]`, no `unsafe` outside `platform-windows` and none there without a safety comment, functions under 80 lines, no lock guard across an `.await`, every public type implements `Debug`, no `.ok();` that drops an error, no `catch_unwind`, no `Box::leak` or `ManuallyDrop`, no `as _`, public items linted like private ones, and the bans listed under Hard rules.
-- **Supply chain** (`deny.toml`, in `verify --full`): permissive licenses only, advisories, crates.io only, and banned crates (`anyhow` outside the tool, `async-trait`, `lazy_static`, `openssl`, deprecated YAML crates, and `ctor`/`inventory`/`linkme`, since no code runs before `main`).
+- **Supply chain** (`deny.toml`, in `verify`): permissive licenses only, advisories, crates.io and the rust-base repository only, and banned crates (`anyhow` outside the tool, `async-trait`, `lazy_static`, `openssl`, deprecated YAML crates, and `ctor`/`inventory`/`linkme`, since no code runs before `main`).
 - **Tests**: nextest fails a test after two minutes and fails one that leaks a child process.
 
 ## Desktop adaptations
@@ -99,7 +99,7 @@ These rules come from a base written for backend services. Japan Disaster Alerts
 - `interfaces` maps each outcome to UI state (the message a window shows), with an exhaustive `match`.
 - `unsafe_code` is denied, not forbidden. Only `platform-windows` lowers it, once, at its crate root with `#![expect(unsafe_code, reason = "...")]`, written together with its first `unsafe` block.
 - `platform-task` keeps tokio and the spawn bans for background work; `platform_task::spawn_thread` starts a thread of its own, such as a Win32 message loop.
-- CI runs `verify --full` on `windows-latest` as well as Linux.
+- CI runs `verify` on `windows-latest` as well as Linux.
 
 ## Agent guard
 
@@ -107,7 +107,7 @@ In Claude Code, `.claude/settings.json` runs `cargo xtask hook` before every edi
 
 It asks the user, in Claude Code's permission prompt, before:
 
-- changing a committed rule file (the root configs, `.github/`, `.claude/settings.json`, `xtask/src/gates`, `fixtures/`, `LICENSE`), by an edit or through the shell. New files are always allowed, so adding a fixture or a gate is fine; protection starts once a file is committed.
+- changing a committed rule file (the root configs, `.github/`, `.claude/settings.json`, `fixtures/`, `LICENSE`), by an edit or through the shell. New files are always allowed, so adding a fixture or a gate is fine; protection starts once a file is committed.
 
 It refuses outright, with a reason you can act on:
 

@@ -1,10 +1,7 @@
-//! `cargo xtask`: the repository's single command surface (AGENTS.md).
+//! `cargo xtask`: the repository's single command surface (AGENTS.md). The gates, the agent guard, and the generator
+//! come from rust-base by version (ADR-0019).
 
-mod doctor;
-mod gates;
-mod hook;
 mod msix;
-mod scaffold;
 
 use std::io::{self, Write as _};
 use std::path::{Path, PathBuf};
@@ -24,33 +21,8 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Cmd {
-    /// Run every gate (the pre-commit hook does). --full adds cargo-deny, unused deps, docs, and the rules proof.
-    Verify {
-        #[arg(long)]
-        full: bool,
-    },
-    /// Prove every rule fires on its fixture in fixtures/violations and stays silent on fixtures/clean.
-    Rules,
-    /// Check a commit message file (the commit-msg hook calls this).
-    Commitmsg {
-        file: PathBuf,
-        /// Judge a refactor by this commit's diff instead of the staged one (CI passes each pull request commit).
-        #[arg(long)]
-        commit: Option<String>,
-    },
-    /// Agent hook: reads Claude Code's tool call as JSON on stdin; exit 2 blocks it.
-    Hook {
-        #[arg(value_parser = ["pre-edit", "pre-bash"])]
-        event: String,
-    },
-    /// Check the toolchain and the pinned tools; prints the install command for anything missing.
-    Doctor,
-    /// Start a service by copying the witness services/example under a new name.
-    NewService {
-        name: String,
-        #[arg(long)]
-        aggregate: String,
-    },
+    #[command(flatten)]
+    Gates(gates::Command),
     /// Pack the release build into the Microsoft Store package in target/msix; --register tries it on this PC instead.
     Msix {
         /// The executable to pack; the release build when left out.
@@ -70,14 +42,7 @@ fn main() -> ExitCode {
         .map_or_else(|| PathBuf::from("."), Path::to_path_buf);
     let mut out = io::stdout().lock();
     let result = match cli.command {
-        Cmd::Verify { full } => gates::verify::run(&root, full, &mut out),
-        Cmd::Rules => gates::rules::run(&root, &mut out),
-        Cmd::Commitmsg { file, commit } => {
-            gates::commitmsg::run(&root, &file, commit.as_deref(), &mut io::stderr().lock())
-        }
-        Cmd::Hook { event } => return hook::run(&root, &event),
-        Cmd::Doctor => doctor::run(&root, &mut out),
-        Cmd::NewService { name, aggregate } => scaffold::new_service(&root, &name, &aggregate, &mut out).map(|()| true),
+        Cmd::Gates(command) => return command.run(env!("CARGO_MANIFEST_DIR")),
         Cmd::Msix { exe, register } => msix::run(&root, exe.as_deref(), register, &mut out),
     };
     match result {

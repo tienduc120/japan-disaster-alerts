@@ -21,6 +21,10 @@ pub enum HttpSetupError {
 
 /// The TLS settings, shared by the HTTP client and the WebSocket.
 pub fn tls_config() -> Result<ClientConfig, HttpSetupError> {
+    #[expect(
+        deprecated,
+        reason = "ring is the provider ADR-0015 chose; the note is about post-quantum key exchange, which ring lacks"
+    )]
     let provider = Arc::new(rustls::crypto::ring::default_provider());
     Ok(ClientConfig::builder_with_provider(provider)
         .with_safe_default_protocol_versions()
