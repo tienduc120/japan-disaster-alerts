@@ -1,3 +1,0 @@
-enforcer = "gates"
-contains = "source-assert"
-doc = "no assert in production code (ANSSI LANG-LIMIT-PANIC-SRC)"

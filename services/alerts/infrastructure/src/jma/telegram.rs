@@ -348,8 +348,7 @@ impl Visitor for Fields {
             attributes
                 .iter()
                 .find(|(name, _)| name == wanted)
-                .map(|(_, value)| value.clone())
-                .unwrap_or_default()
+                .map_or_default(|(_, value)| value.clone())
         };
         match path {
             HEADLINE_ITEM => self.headline_items.push(Item::default()),

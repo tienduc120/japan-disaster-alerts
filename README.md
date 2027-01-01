@@ -45,7 +45,7 @@ You need rustup (it reads `rust-toolchain.toml`), Git, and the Visual Studio Bui
 ```sh
 cargo xtask doctor            # checks the toolchain and the pinned tools
 lefthook install              # runs the gates on every commit and push
-cargo xtask verify            # every gate; --full adds cargo-deny, unused deps, docs, and the rules proof
+cargo xtask verify            # every gate; --quick runs only format, source rules, and spelling
 cargo nextest run -p <crate>  # the test loop
 ```
 

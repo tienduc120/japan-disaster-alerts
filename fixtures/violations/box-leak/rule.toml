@@ -1,3 +1,0 @@
-enforcer = "clippy"
-contains = "Box::leak"
-doc = "nothing is leaked on purpose (ANSSI MEM-LEAK)"

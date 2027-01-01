@@ -1,3 +1,0 @@
-enforcer = "gates"
-contains = "application-io"
-doc = "the application touches files only through a port (Microsoft M-MOCKABLE-SYSCALLS)"

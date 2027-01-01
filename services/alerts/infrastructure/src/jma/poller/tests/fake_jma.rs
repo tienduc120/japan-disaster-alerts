@@ -121,7 +121,7 @@ impl FakeJma {
                 state.feed_fails -= 1;
                 return (500, None, Vec::new());
             }
-            let body = self.atom(state.feeds.get(name).map(Vec::as_slice).unwrap_or_default());
+            let body = self.atom(state.feeds.get(name).map_or_default(Vec::as_slice));
             let etag = format!("\"{:x}\"", hash_of(&body));
             if if_none_match == Some(etag.as_str()) {
                 *state.hits.entry(format!("conditional:{name}")).or_default() += 1;

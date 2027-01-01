@@ -1,3 +1,0 @@
-enforcer = "gates"
-contains = "mutable-static"
-doc = "no global state that changes (Microsoft M-AVOID-STATICS)"

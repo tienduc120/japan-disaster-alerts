@@ -107,7 +107,7 @@ impl Webhook {
     }
 
     pub fn host(&self) -> &str {
-        after_scheme(&self.0).map(host_of).unwrap_or_default()
+        after_scheme(&self.0).map_or_default(host_of)
     }
 }
 

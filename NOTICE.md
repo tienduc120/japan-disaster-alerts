@@ -9,7 +9,7 @@ Only MIT, BSD, and Apache-2.0 material is brought in. For each item keep the ups
 
 ## Crates (used as dependencies, not copied)
 
-Their versions are pinned once in the root `Cargo.toml` and their licenses are checked by `cargo deny check licenses` against the allowlist in `deny.toml`. `anyhow`, `clap`, `syn`, `cargo_metadata`, `toml_edit`, and `walkdir` belong to `xtask` only.
+Their versions are pinned once in the root `Cargo.toml` and their licenses are checked by `cargo deny check licenses` against the allowlist in `deny.toml`. `anyhow` and `clap` belong to `xtask` and its `gates` crate only.
 
 ## Developer tools (installed, not copied)
 

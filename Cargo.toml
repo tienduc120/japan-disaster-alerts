@@ -3,13 +3,13 @@
 [workspace]
 resolver = "3"
 members = ["xtask", "platform/*", "services/*/*"]
-# Rule fixtures are staged as a workspace of their own by `cargo xtask rules`.
+# The fixtures of this repository's own rules are staged as a workspace of their own by `cargo xtask rules`.
 exclude = ["fixtures"]
 
 [workspace.package]
 version = "1.0.2"
 edition = "2024"
-rust-version = "1.99"
+rust-version = "1.101"
 license = "MIT"
 publish = false
 
@@ -54,15 +54,11 @@ egui = { version = "0.37.0", default-features = false }
 # Build (the desktop root's build script only): the executable's icons and version information (ADR-0015).
 winresource = "0.1.34"
 
-# Tooling (xtask only)
+# Tooling (xtask only). `gates` is the checking tool, shared by version (ADR-0019): a newer tag may bring new rules.
+gates = { git = "https://github.com/tienduc120/rust-base", tag = "v0.1.0" }
 anyhow = "1.0.104"
-cargo_metadata = "0.23.1"
 clap = { version = "4.6.7", features = ["derive"] }
-proc-macro2 = { version = "1.0.107", features = ["span-locations"] }
-syn = { version = "2.0.119", features = ["full", "visit", "extra-traits"] }
 toml = "1.2.1"
-toml_edit = "0.25.19"
-walkdir = "2.5.0"
 
 # An overflow stops the program instead of producing a wrong value, in every profile (Android; ANSSI LANG-ARITH).
 # `cargo xtask verify` refuses a dev or test profile that turns overflow checks or debug assertions off.
@@ -71,7 +67,7 @@ overflow-checks = true
 
 [workspace.lints.rust]
 # Win32 and COM calls are unsafe, so unsafe code is denied rather than forbidden: platform-windows alone lowers it,
-# once, at its crate root with #![expect(unsafe_code, reason = "...")]. The `unsafe-outside-platform-windows` gate
+# once, at its crate root with #![expect(unsafe_code, reason = "...")]. The `unsafe-scope` gate
 # refuses that anywhere else (ADR-0014).
 unsafe_code = "deny"
 non_ascii_idents = "forbid"

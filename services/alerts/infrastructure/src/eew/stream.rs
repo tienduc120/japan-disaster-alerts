@@ -211,7 +211,7 @@ impl<S: AlertSink, C: Clock> EewStream<S, C> {
             if self.clock.now().duration_since(started) >= STABLE_AFTER {
                 backoff = self.config.min_backoff;
             }
-            let reason = ended.err().map(|error| describe(&error)).unwrap_or_default();
+            let reason = ended.err().map_or_default(|error| describe(&error));
             tracing::warn!(
                 error = reason,
                 wait_ms = backoff.as_millis(),

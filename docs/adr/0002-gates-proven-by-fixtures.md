@@ -1,6 +1,6 @@
 # 0002 - Gates, proven by fixtures
 
-- **Status**: accepted
+- **Status**: accepted; decisions 1 and 4 in part superseded by 0019
 - **Date**: 2026-11-12
 
 ## Context

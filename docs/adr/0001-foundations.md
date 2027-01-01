@@ -1,6 +1,6 @@
 # 0001 - Foundations
 
-- **Status**: accepted; decision 4 in part superseded by 0014
+- **Status**: accepted; decision 4 in part superseded by 0014; decision 2 in part superseded by 0019
 - **Date**: 2026-11-12
 
 ## Context
